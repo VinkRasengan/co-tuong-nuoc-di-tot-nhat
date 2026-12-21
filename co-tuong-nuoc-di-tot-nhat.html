@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Cờ Tướng · Nước Đi Tốt Nhất</title>
+<style>
+:root {
+  color-scheme: dark;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --han: "KaiTi", "STKaiti", "Kaiti SC", "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif CJK SC", "Noto Serif CJK TC",
+    "Source Han Serif SC", "SimSun", "Songti SC", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", serif;
+  --bg: #2b2926;
+  --bg2: #21201d;
+  --card: #34312d;
+  --card2: #423f3a;
+  --border: #4a4641;
+  --text: #ecebe8;
+  --muted: #b3afa8;
+  --faint: #8e8a84;
+  --accent: #81b64c;
+  --accent-hi: #95c95d;
+  --accent-shadow: #5d8a35;
+  --warn: #e8a33d;
+  --good: #a6dc74;
+  --bad: #ff8c82;
+  --wood-a: #f3d9a4;
+  --wood-b: #e2b56b;
+  --line: #6b4423;
+  --eval-red: #e8553f;
+  --eval-black: #2a2826;
+  --radius: 12px;
+  --evalw: 20px;
+  --gap: 10px;
+  --fh: 20px;
+  --bh: clamp(380px, min(calc(100vh - 340px), calc((100vw - 540px) * 1.1111)), 720px);
+  --bw: calc(var(--bh) * 0.9);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.45 var(--font);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+b, strong { font-weight: 700; }
+
+/* ---------- header ---------- */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 20px; background: var(--bg2); border-block-end: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon { width: 40px; height: 40px; flex: none; display: block; }
+.brand-icon svg { width: 100%; height: 100%; display: block; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.brand-text strong { font-size: 19px; letter-spacing: 0.01em; }
+.brand-text span { font-size: 13px; color: var(--muted); }
+.engine-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border); font-size: 13px; color: var(--muted);
+}
+.engine-pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); flex: none; }
+.engine-pill.ok .dot { background: var(--accent); box-shadow: 0 0 0 3px rgba(129, 182, 76, 0.25); }
+.engine-pill.local .dot { background: #6aa6d8; }
+
+/* ---------- layout ---------- */
+.layout {
+  display: grid; grid-template-columns: auto minmax(300px, 390px); gap: 24px;
+  justify-content: center; align-items: start; padding: 18px 20px 40px;
+}
+.board-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.board-row { display: flex; gap: var(--gap); align-items: stretch; }
+.player, .palette { margin-inline-start: calc(var(--evalw) + var(--gap)); width: var(--bw); }
+
+.player { display: flex; align-items: center; gap: 10px; min-height: 34px; font-weight: 600; }
+.player svg { width: 32px; height: 32px; flex: none; display: block; }
+.player .who { color: var(--text); }
+.player .sub { color: var(--muted); font-weight: 400; font-size: 13px; }
+.player .badge {
+  margin-inline-start: auto; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  background: var(--accent); color: #fff; white-space: nowrap;
+}
+.player .badge.wait { background: var(--warn); color: #2a1d05; }
+
+/* ---------- eval bar ---------- */
+.evalbar {
+  position: relative; width: var(--evalw); flex: none; border-radius: 4px; overflow: hidden;
+  background: var(--eval-black);
+}
+.evalbar-fill {
+  position: absolute; inset-inline: 0; inset-block-end: 0; height: 50%;
+  background: var(--eval-red); transition: height 0.45s ease;
+}
+.evalbar.me-black { background: var(--eval-red); }
+.evalbar.me-black .evalbar-fill { background: var(--eval-black); }
+.evalbar-label {
+  position: absolute; inset-inline: 0; text-align: center; font-size: 10px; font-weight: 800; z-index: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: #fff;
+}
+.evalbar-label.at-bottom { inset-block-end: 4px; }
+.evalbar-label.at-top { inset-block-start: 4px; }
+
+/* ---------- board ---------- */
+.xq-frame {
+  display: flex; flex-direction: column; flex: none; padding-block: 2px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--wood-a), var(--wood-b));
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+}
+.files {
+  display: grid; grid-template-columns: repeat(9, 1fr); width: var(--bw); height: var(--fh); align-items: center;
+  text-align: center; font-size: 12px; font-weight: 700; color: var(--line); user-select: none; -webkit-user-select: none;
+}
+.board-wrap { position: relative; width: var(--bw); height: var(--bh); flex: none; }
+.grid { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.grid .river { font-family: var(--han); font-weight: 700; fill: rgba(107, 68, 35, 0.75); }
+.grid .river.vn { font-family: var(--font); font-weight: 800; letter-spacing: 0.04px; }
+.board {
+  position: absolute; inset: 0; display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(10, 1fr);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.board.tool-place { cursor: copy; }
+.board.tool-erase { cursor: not-allowed; }
+.board:not(.tool-erase) .pt.has-piece { cursor: grab; }
+.pt { position: relative; }
+.pt svg.pc { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; display: block; }
+.pt svg.pc.faded { opacity: 0.3; }
+.pt .mk, .pt .dot { position: absolute; pointer-events: none; border-radius: 50%; }
+.mk-to { inset: 0; background: rgba(255, 196, 0, 0.6); z-index: 0; }
+.mk-from { inset: 33%; border: 2px solid rgba(201, 125, 0, 0.95); background: rgba(255, 205, 40, 0.45); z-index: 0; }
+.mk-check { inset: -4%; background: radial-gradient(circle, rgba(255, 0, 0, 0.95) 0%, rgba(230, 0, 0, 0.6) 38%, rgba(200, 0, 0, 0) 70%); z-index: 0; }
+.mk-best { inset: 0; border: 3px solid #ff8a00; box-shadow: 0 0 10px rgba(255, 138, 0, 0.75); z-index: 2; }
+.mk-sel { inset: 0; border: 3px solid #2e9d4a; background: rgba(46, 157, 74, 0.25); z-index: 2; }
+.mk-hover { inset: 0; border: 3px solid rgba(255, 255, 255, 0.95); z-index: 3; }
+.dot { inset: 36%; background: rgba(25, 110, 40, 0.8); z-index: 3; }
+.dot.cap { inset: 1%; background: transparent; border: 4px solid rgba(25, 130, 40, 0.85); }
+.dot.place { inset: 39%; background: rgba(35, 95, 205, 0.6); }
+.pc-t { font-family: var(--han); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.pc-t.red { fill: #c62a1f; }
+.pc-t.blk { fill: #1c1c1c; }
+.pc-t.vn { font-family: var(--font); font-weight: 800; letter-spacing: -0.5px; }
+.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.arrows polygon { fill: rgba(255, 128, 0, 0.82); }
+.ghost { position: fixed; inset-block-start: 0; inset-inline-start: 0; z-index: 1000; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)); }
+.ghost svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- palette ---------- */
+.palette {
+  display: grid; grid-template-columns: auto repeat(7, minmax(30px, 50px)); gap: 6px; align-items: center; justify-content: start;
+  padding: 8px; margin-block-start: 4px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); container-type: inline-size;
+}
+@container (max-width: 500px) {
+  .tool-btn { padding: 0; justify-content: center; width: 40px; }
+  .tool-btn .tool-text { display: none; }
+}
+.tool-btn, .pc-btn { border-radius: 9px; background: var(--card2); border: 2px solid transparent; }
+.tool-btn {
+  display: inline-flex; align-items: center; justify-content: flex-start; gap: 7px; height: 44px; padding: 0 12px;
+  font-size: 14px; font-weight: 600; min-width: 0; white-space: nowrap; overflow: hidden;
+}
+.tool-btn svg { width: 20px; height: 20px; flex: none; }
+.pc-btn { display: block; width: 100%; aspect-ratio: 1 / 1; padding: 2px; touch-action: none; cursor: grab; }
+.pc-btn svg { width: 100%; height: 100%; pointer-events: none; display: block; }
+.pc-btn.full { opacity: 0.38; }
+.tool-btn:hover, .pc-btn:hover { background: #4d4943; }
+.tool-btn.active, .pc-btn.active { border-color: var(--accent); background: #45543a; }
+.palette-hint { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); padding: 2px 4px 0; }
+
+/* ---------- panel ---------- */
+.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.card h2 { margin: 0 0 10px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 800; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: var(--bg2); border-radius: 11px; }
+.seg button {
+  display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border: 0; border-radius: 8px;
+  background: transparent; font-weight: 700; font-size: 15px;
+}
+.seg-icon { width: 32px; height: 32px; display: block; }
+.seg-icon svg { width: 100%; height: 100%; display: block; }
+.seg button:hover { background: #2f2d29; }
+.seg button[aria-checked="true"] { background: var(--card2); box-shadow: inset 0 0 0 2px var(--accent); }
+.seg-sm button { height: 36px; font-size: 14px; }
+.turn { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.turn b { color: var(--text); }
+.opt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-block-start: 14px; }
+.opt-label { font-size: 13px; color: var(--muted); }
+.opt-row .seg { flex: 1; min-width: 200px; max-width: 240px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px;
+  border-radius: 9px; border: 1px solid var(--border); background: var(--card2); font-weight: 600; font-size: 14px;
+}
+.btn:hover { background: #4d4943; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 0 var(--accent-shadow); }
+.btn.primary:hover { background: var(--accent-hi); }
+.btn.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--accent-shadow); }
+.btn.big { width: 100%; min-height: 56px; font-size: 19px; font-weight: 800; margin-block: 12px 4px; }
+.btn.big.stop { background: #c9773a; border-color: #c9773a; box-shadow: 0 4px 0 #8f5022; }
+.btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+.ai-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.switch { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track { position: relative; width: 46px; height: 26px; border-radius: 13px; background: #5a5650; transition: background 0.2s; flex: none; }
+.switch .track::after {
+  content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; width: 20px; height: 20px;
+  border-radius: 50%; background: #fff; transition: transform 0.2s;
+}
+.switch input:checked + .track { background: var(--accent); }
+.switch input:checked + .track::after { transform: translateX(20px); }
+.switch input:focus-visible + .track { outline: 2px solid #fff; outline-offset: 2px; }
+.time-sel { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+select, input[type="text"] {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; min-height: 36px; padding: 0 10px;
+}
+select { padding-inline-end: 6px; }
+
+/* ---------- result ---------- */
+.result { margin-block-start: 12px; }
+.bm { display: flex; align-items: center; gap: 12px; }
+.bm-icon { width: 60px; height: 60px; flex: none; background: var(--bg2); border-radius: 10px; padding: 4px; }
+.bm-icon svg { width: 100%; height: 100%; display: block; }
+.bm-main { flex: 1; min-width: 0; }
+.bm-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 800; }
+.bm-san { font-size: 32px; font-weight: 800; line-height: 1.1; }
+.bm-desc { color: var(--muted); font-size: 14px; }
+.bm-eval {
+  font-size: 20px; font-weight: 800; padding: 6px 10px; border-radius: 8px; background: var(--bg2);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.tag { display: inline-block; margin-inline-start: 6px; padding: 1px 8px; border-radius: 999px; background: #3b4f6b; color: #d6e6ff; font-size: 11px; letter-spacing: 0.02em; text-transform: none; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.even { color: var(--text); }
+.verdict { margin-block-start: 10px; font-weight: 700; }
+.pv { margin-block-start: 6px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.pv b { color: var(--text); }
+.meta { margin-block-start: 6px; font-size: 12px; color: var(--faint); }
+.progress { margin-block-start: 12px; height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--accent); animation-name: grow; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes grow { from { width: 0; } to { width: 100%; } }
+.actions { display: flex; gap: 8px; margin-block-start: 14px; flex-wrap: wrap; }
+.actions .btn { flex: 1; }
+.res-state { border-inline-start: 4px solid var(--border); padding-inline-start: 12px; }
+.res-state .res-title { font-weight: 800; font-size: 16px; margin-block-end: 2px; }
+.res-state p { margin: 0; color: var(--muted); }
+.res-state.warn { border-color: var(--warn); }
+.res-state.wait { border-color: var(--accent); }
+.res-state.done-game { border-color: var(--bad); }
+
+/* ---------- tools ---------- */
+.fen-label { display: block; margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
+.fen-row { display: flex; gap: 6px; }
+.fen-row input { flex: 1; min-width: 0; font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 12.5px; }
+.hint { margin: 8px 0 0; font-size: 12.5px; color: var(--faint); }
+.hint b { color: var(--muted); }
+.help ol { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
+.help ol b { color: var(--text); }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; inset-inline: 0; inset-block-end: 22px; margin-inline: auto; width: max-content; max-width: calc(100vw - 32px);
+  background: #111; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 2000;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); opacity: 0; transform: translateY(12px); pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.toast.show { opacity: 1; transform: none; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 920px) {
+  :root { --bw: min(calc(100vw - 48px), 560px); --bh: calc(var(--bw) / 0.9); --evalw: 14px; --gap: 8px; }
+  .layout { grid-template-columns: 1fr; padding: 12px 8px 32px; gap: 16px; justify-items: center; }
+  .panel { width: 100%; max-width: 640px; }
+  .topbar { padding: 10px 12px; }
+  .brand-text span { display: none; }
+}
+@media (max-width: 520px) {
+  .tool-btn { padding: 0; justify-content: center; width: 40px; }
+  .tool-btn .tool-text { display: none; }
+  .palette { gap: 4px; padding: 6px; grid-template-columns: auto repeat(7, minmax(26px, 1fr)); }
+  .bm-san { font-size: 26px; }
+  .btn.big { font-size: 17px; }
+  .files { font-size: 11px; }
+}
+
+</style>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><radialGradient id="xq-wood" cx="42%" cy="36%" r="72%"><stop offset="0" stop-color="#fffaf0"/><stop offset="0.55" stop-color="#f4e0b8"/><stop offset="1" stop-color="#d8b277"/></radialGradient><symbol id="xq-disc-w" viewBox="0 0 100 100"><circle cx="50" cy="54" r="44" fill="#000" fill-opacity="0.3"/><circle cx="50" cy="50" r="44" fill="url(#xq-wood)" stroke="#8a5a2b" stroke-width="2.5"/><circle cx="50" cy="50" r="36.5" fill="none" stroke="#c62a1f" stroke-width="2.6"/></symbol><symbol id="xq-disc-b" viewBox="0 0 100 100"><circle cx="50" cy="54" r="44" fill="#000" fill-opacity="0.3"/><circle cx="50" cy="50" r="44" fill="url(#xq-wood)" stroke="#8a5a2b" stroke-width="2.5"/><circle cx="50" cy="50" r="36.5" fill="none" stroke="#1c1c1c" stroke-width="2.6"/></symbol></defs></svg>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon" id="brandIcon" aria-hidden="true"></span>
+    <div class="brand-text"><strong>Cờ Tướng · Nước Đi Tốt Nhất</strong><span>Sắp xếp thế cờ · AI tìm nước đi tốt nhất cho bạn</span></div>
+  </div>
+  <div class="engine-pill" id="enginePill"><i class="dot"></i><span>Đang khởi động engine…</span></div>
+</header>
+
+<main class="layout">
+  <section class="board-col" aria-label="Bàn cờ">
+    <div class="player player-top" id="playerTop"></div>
+    <div class="board-row">
+      <div class="evalbar" id="evalBar" aria-hidden="true">
+        <div class="evalbar-fill" id="evalFill"></div>
+        <span class="evalbar-label" id="evalLabel"></span>
+      </div>
+      <div class="xq-frame">
+        <div class="files" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+        <div class="board-wrap" id="boardWrap">
+          <svg class="grid" viewBox="0 0 9 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="0.3" y="0.3" width="8.4" height="9.4" fill="none" stroke="#6b4423" stroke-width="0.07"/><g stroke="#6b4423" stroke-width="0.035" stroke-linecap="square" fill="none"><line x1="0.5" y1="0.5" x2="8.5" y2="0.5"/><line x1="0.5" y1="1.5" x2="8.5" y2="1.5"/><line x1="0.5" y1="2.5" x2="8.5" y2="2.5"/><line x1="0.5" y1="3.5" x2="8.5" y2="3.5"/><line x1="0.5" y1="4.5" x2="8.5" y2="4.5"/><line x1="0.5" y1="5.5" x2="8.5" y2="5.5"/><line x1="0.5" y1="6.5" x2="8.5" y2="6.5"/><line x1="0.5" y1="7.5" x2="8.5" y2="7.5"/><line x1="0.5" y1="8.5" x2="8.5" y2="8.5"/><line x1="0.5" y1="9.5" x2="8.5" y2="9.5"/><line x1="0.5" y1="0.5" x2="0.5" y2="9.5"/><line x1="1.5" y1="0.5" x2="1.5" y2="4.5"/><line x1="1.5" y1="5.5" x2="1.5" y2="9.5"/><line x1="2.5" y1="0.5" x2="2.5" y2="4.5"/><line x1="2.5" y1="5.5" x2="2.5" y2="9.5"/><line x1="3.5" y1="0.5" x2="3.5" y2="4.5"/><line x1="3.5" y1="5.5" x2="3.5" y2="9.5"/><line x1="4.5" y1="0.5" x2="4.5" y2="4.5"/><line x1="4.5" y1="5.5" x2="4.5" y2="9.5"/><line x1="5.5" y1="0.5" x2="5.5" y2="4.5"/><line x1="5.5" y1="5.5" x2="5.5" y2="9.5"/><line x1="6.5" y1="0.5" x2="6.5" y2="4.5"/><line x1="6.5" y1="5.5" x2="6.5" y2="9.5"/><line x1="7.5" y1="0.5" x2="7.5" y2="4.5"/><line x1="7.5" y1="5.5" x2="7.5" y2="9.5"/><line x1="8.5" y1="0.5" x2="8.5" y2="9.5"/><line x1="3.5" y1="0.5" x2="5.5" y2="2.5"/><line x1="5.5" y1="0.5" x2="3.5" y2="2.5"/><line x1="3.5" y1="7.5" x2="5.5" y2="9.5"/><line x1="5.5" y1="7.5" x2="3.5" y2="9.5"/><path d="M1.42 2.25 L1.42 2.42 L1.25 2.42"/><path d="M1.42 2.75 L1.42 2.58 L1.25 2.58"/><path d="M1.58 2.25 L1.58 2.42 L1.75 2.42"/><path d="M1.58 2.75 L1.58 2.58 L1.75 2.58"/><path d="M7.42 2.25 L7.42 2.42 L7.25 2.42"/><path d="M7.42 2.75 L7.42 2.58 L7.25 2.58"/><path d="M7.58 2.25 L7.58 2.42 L7.75 2.42"/><path d="M7.58 2.75 L7.58 2.58 L7.75 2.58"/><path d="M1.42 7.25 L1.42 7.42 L1.25 7.42"/><path d="M1.42 7.75 L1.42 7.58 L1.25 7.58"/><path d="M1.58 7.25 L1.58 7.42 L1.75 7.42"/><path d="M1.58 7.75 L1.58 7.58 L1.75 7.58"/><path d="M7.42 7.25 L7.42 7.42 L7.25 7.42"/><path d="M7.42 7.75 L7.42 7.58 L7.25 7.58"/><path d="M7.58 7.25 L7.58 7.42 L7.75 7.42"/><path d="M7.58 7.75 L7.58 7.58 L7.75 7.58"/><path d="M0.58 3.25 L0.58 3.42 L0.75 3.42"/><path d="M0.58 3.75 L0.58 3.58 L0.75 3.58"/><path d="M2.42 3.25 L2.42 3.42 L2.25 3.42"/><path d="M2.42 3.75 L2.42 3.58 L2.25 3.58"/><path d="M2.58 3.25 L2.58 3.42 L2.75 3.42"/><path d="M2.58 3.75 L2.58 3.58 L2.75 3.58"/><path d="M4.42 3.25 L4.42 3.42 L4.25 3.42"/><path d="M4.42 3.75 L4.42 3.58 L4.25 3.58"/><path d="M4.58 3.25 L4.58 3.42 L4.75 3.42"/><path d="M4.58 3.75 L4.58 3.58 L4.75 3.58"/><path d="M6.42 3.25 L6.42 3.42 L6.25 3.42"/><path d="M6.42 3.75 L6.42 3.58 L6.25 3.58"/><path d="M6.58 3.25 L6.58 3.42 L6.75 3.42"/><path d="M6.58 3.75 L6.58 3.58 L6.75 3.58"/><path d="M8.42 3.25 L8.42 3.42 L8.25 3.42"/><path d="M8.42 3.75 L8.42 3.58 L8.25 3.58"/><path d="M0.58 6.25 L0.58 6.42 L0.75 6.42"/><path d="M0.58 6.75 L0.58 6.58 L0.75 6.58"/><path d="M2.42 6.25 L2.42 6.42 L2.25 6.42"/><path d="M2.42 6.75 L2.42 6.58 L2.25 6.58"/><path d="M2.58 6.25 L2.58 6.42 L2.75 6.42"/><path d="M2.58 6.75 L2.58 6.58 L2.75 6.58"/><path d="M4.42 6.25 L4.42 6.42 L4.25 6.42"/><path d="M4.42 6.75 L4.42 6.58 L4.25 6.58"/><path d="M4.58 6.25 L4.58 6.42 L4.75 6.42"/><path d="M4.58 6.75 L4.58 6.58 L4.75 6.58"/><path d="M6.42 6.25 L6.42 6.42 L6.25 6.42"/><path d="M6.42 6.75 L6.42 6.58 L6.25 6.58"/><path d="M6.58 6.25 L6.58 6.42 L6.75 6.42"/><path d="M6.58 6.75 L6.58 6.58 L6.75 6.58"/><path d="M8.42 6.25 L8.42 6.42 L8.25 6.42"/><path d="M8.42 6.75 L8.42 6.58 L8.25 6.58"/></g><text id="riverL" class="river" x="2.5" y="5" font-size="0.5" text-anchor="middle" dominant-baseline="central">楚 河</text><text id="riverR" class="river" x="6.5" y="5" font-size="0.5" text-anchor="middle" dominant-baseline="central">漢 界</text></svg>
+          <div class="board" id="board" role="grid" aria-label="Bàn cờ tướng 9 cột × 10 hàng"></div>
+          <svg class="arrows" id="arrows" viewBox="0 0 9 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+        </div>
+        <div class="files" aria-hidden="true"><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+      </div>
+    </div>
+    <div class="player player-bottom" id="playerBottom"></div>
+    <div class="palette" id="palette" aria-label="Bảng quân cờ"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="card">
+      <h2>Bạn cầm quân</h2>
+      <div class="seg" role="radiogroup" aria-label="Bạn cầm quân">
+        <button type="button" role="radio" data-me="w"><span class="seg-icon" data-icon="K"></span>Đỏ</button>
+        <button type="button" role="radio" data-me="b"><span class="seg-icon" data-icon="k"></span>Đen</button>
+      </div>
+      <p class="turn" id="turnNote"></p>
+    </div>
+
+    <div class="card ai-card">
+      <div class="ai-head">
+        <label class="switch">
+          <input type="checkbox" id="autoToggle">
+          <span class="track" aria-hidden="true"></span>
+          <span class="switch-text">Tự động tìm nước</span>
+        </label>
+        <label class="time-sel">
+          <span>Thời gian nghĩ</span>
+          <select id="thinkSel">
+            <option value="1000">1 giây</option>
+            <option value="2000">2 giây</option>
+            <option value="3000">3 giây</option>
+            <option value="5000">5 giây</option>
+            <option value="10000">10 giây</option>
+          </select>
+        </label>
+      </div>
+      <button type="button" class="btn primary big" id="btnAnalyze">Tìm nước tốt nhất</button>
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2>Sắp xếp bàn cờ</h2>
+      <div class="btn-grid">
+        <button type="button" class="btn" id="btnStart">Thế ban đầu</button>
+        <button type="button" class="btn" id="btnClear">Xóa bàn cờ</button>
+        <button type="button" class="btn" id="btnUndo">↶ Hoàn tác</button>
+        <button type="button" class="btn" id="btnRedo">↷ Làm lại</button>
+      </div>
+      <label class="fen-label" for="fenInput">FEN (mã thế cờ, dán từ phần mềm cờ tướng khác)</label>
+      <div class="fen-row">
+        <input id="fenInput" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+        <button type="button" class="btn" id="btnLoadFen">Nạp</button>
+        <button type="button" class="btn" id="btnCopyFen">Sao chép</button>
+      </div>
+      <div class="opt-row">
+        <span class="opt-label">Chữ trên quân cờ</span>
+        <div class="seg seg-sm" role="radiogroup" aria-label="Chữ trên quân cờ">
+          <button type="button" role="radio" data-labels="han">Chữ Hán</button>
+          <button type="button" role="radio" data-labels="vn">Chữ Việt</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card help">
+      <h2>Cách dùng</h2>
+      <ol>
+        <li>Chọn bạn cầm <b>Đỏ</b> hay <b>Đen</b>. Quân của bạn luôn ở phía dưới và lượt đi tiếp theo luôn là của bạn.</li>
+        <li>Sắp xếp thế cờ: kéo thả quân trên bàn, hoặc chọn quân ở bảng dưới bàn cờ rồi bấm vào giao điểm để đặt. Chấm xanh gợi ý nước đi hợp lệ hoặc chỗ được đặt quân. Bấm chuột phải (hoặc kéo quân ra ngoài bàn) để xóa.</li>
+        <li>Bấm <b>Tìm nước tốt nhất</b>. Mũi tên cam trên bàn cờ là nước bạn nên đi, kèm ký hiệu kiểu Việt Nam.</li>
+        <li>Bấm <b>Đi nước này</b> để thực hiện, rồi kéo quân đối phương để nhập nước đáp trả của họ.</li>
+      </ol>
+      <p class="hint"><b>Ký hiệu:</b> dấu chấm là tiến, dấu gạch chéo là thoái, dấu gạch ngang là bình. Mỗi bên đếm cột 1 đến 9 từ phải sang trái của mình. Ví dụ P2-5 là Pháo 2 bình 5, M8.7 là Mã 8 tiến 7, Xt.1 là Xe trước tiến 1.</p>
+      <p class="hint">Phím tắt: Ctrl+Z hoàn tác · Ctrl+Y làm lại · Esc bỏ chọn công cụ.</p>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+function XqEngineModule() {
+  'use strict';
+
+  // ---------------------------------------------------------------------------
+  // Board: 16x16 mailbox. Row 0 (top) = Black back rank, row 9 = Red back rank.
+  // sq = (row + 3) * 16 + (col + 3). Red half = rows 5..9  <=>  (sq & 0x80) != 0
+  // piece = type | color << 3   (Red 1..7, Black 9..15)
+  // move  = from | to << 8 | capturedPiece << 16
+  // ---------------------------------------------------------------------------
+  var RED = 0, BLACK = 1;
+  var KING = 1, ADVISOR = 2, BISHOP = 3, KNIGHT = 4, ROOK = 5, CANNON = 6, PAWN = 7;
+  var START_FEN = 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1';
+  var FILES = 'abcdefghi';
+  var PIECE_CHARS = ' KABNRCP kabnrcp';
+
+  var IN_BOARD = new Uint8Array(256), IN_FORT = new Uint8Array(256), SQUARES = new Int32Array(90);
+  (function () {
+    for (var r = 0; r < 10; r++) {
+      for (var c = 0; c < 9; c++) {
+        var sq = (r + 3) * 16 + c + 3;
+        IN_BOARD[sq] = 1;
+        SQUARES[r * 9 + c] = sq;
+        if (c >= 3 && c <= 5 && (r <= 2 || r >= 7)) IN_FORT[sq] = 1;
+      }
+    }
+  })();
+  function sqRow(sq) { return (sq >> 4) - 3; }
+  function sqCol(sq) { return (sq & 15) - 3; }
+  function sqIdx(sq) { return ((sq >> 4) - 3) * 9 + (sq & 15) - 3; }
+
+  var KING_D = [-16, -1, 1, 16];
+  var ADV_D = [-17, -15, 15, 17];
+  var BISHOP_D = [-34, -30, 30, 34], BISHOP_EYE = [-17, -15, 15, 17];
+  var KNIGHT_D = [-33, -31, -18, 14, -14, 18, 31, 33], KNIGHT_LEG = [-16, -16, -1, -1, 1, 1, 16, 16];
+  var HA_D = new Int32Array(8), HA_LEG = new Int32Array(8);   // horse attacking a square: horse at t+HA_D, leg at t+HA_LEG
+  for (var hi0 = 0; hi0 < 8; hi0++) { HA_D[hi0] = -KNIGHT_D[hi0]; HA_LEG[hi0] = -KNIGHT_D[hi0] + KNIGHT_LEG[hi0]; }
+
+  // ---------------------------------------------------------------------------
+  // Evaluation tables (Red's view, index = row * 9 + col, row 0 = far side)
+  // ---------------------------------------------------------------------------
+  var MAT_MG = [0, 0, 200, 200, 400, 900, 450, 100];
+  var MAT_EG = [0, 0, 160, 160, 440, 950, 400, 120];
+  var PHASE_INC = [0, 0, 0, 0, 1, 2, 1, 0];
+  var PHASE_MAX = 16;
+  var SIMPLE_VAL = [0, 0, 200, 200, 420, 920, 430, 150];
+  var ORDER_VAL = [0, 10, 2, 2, 4, 9, 5, 1];
+  var Z9 = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  function rows() { var out = []; for (var i = 0; i < arguments.length; i++) out = out.concat(arguments[i]); return out; }
+  var PST_MG = [null,
+    rows(Z9, Z9, Z9, Z9, Z9, Z9, Z9,                                   // KING
+      [0, 0, 0, -30, -25, -30, 0, 0, 0],
+      [0, 0, 0, -10, -8, -10, 0, 0, 0],
+      [0, 0, 0, 0, 5, 0, 0, 0, 0]),
+    rows(Z9, Z9, Z9, Z9, Z9, Z9, Z9,                                   // ADVISOR
+      [0, 0, 0, -5, 0, -5, 0, 0, 0],
+      [0, 0, 0, 0, 5, 0, 0, 0, 0],
+      Z9),
+    rows(Z9, Z9, Z9, Z9, Z9,                                           // BISHOP
+      [0, 0, -3, 0, 0, 0, -3, 0, 0],
+      Z9,
+      [-8, 0, 0, 0, 8, 0, 0, 0, -8],
+      Z9,
+      Z9),
+    rows(                                                              // KNIGHT
+      [-20, -10, -5, 0, -15, 0, -5, -10, -20],
+      [-10, 10, 30, 20, -5, 20, 30, 10, -10],
+      [-5, 20, 25, 35, 30, 35, 25, 20, -5],
+      [-5, 15, 25, 30, 30, 30, 25, 15, -5],
+      [-15, 5, 15, 20, 20, 20, 15, 5, -15],
+      [-20, -5, 5, 10, 10, 10, 5, -5, -20],
+      [-25, -15, 0, -5, 5, -5, 0, -15, -25],
+      [-35, -25, -15, -10, -25, -10, -15, -25, -35],
+      [-45, -35, -25, -25, -30, -25, -25, -35, -45],
+      [-55, -45, -40, -40, -50, -40, -40, -45, -55]),
+    rows(                                                              // ROOK
+      [5, 10, 5, 15, 15, 15, 5, 10, 5],
+      [5, 15, 10, 20, 25, 20, 10, 15, 5],
+      [0, 10, 5, 15, 15, 15, 5, 10, 0],
+      [5, 15, 10, 20, 20, 20, 10, 15, 5],
+      [10, 20, 15, 20, 20, 20, 15, 20, 10],
+      [5, 15, 10, 15, 15, 15, 10, 15, 5],
+      [-5, 5, 0, 5, 5, 5, 0, 5, -5],
+      [-10, 0, -5, 0, 0, 0, -5, 0, -10],
+      [-10, 0, -5, 0, -10, 0, -5, 0, -10],
+      [-20, -5, -10, -5, -20, -5, -10, -5, -20]),
+    rows(                                                              // CANNON
+      [5, 5, 0, -10, -15, -10, 0, 5, 5],
+      [0, 0, -2, -5, -10, -5, -2, 0, 0],
+      [0, 0, -2, -5, 0, -5, -2, 0, 0],
+      [-2, -2, -2, -2, 5, -2, -2, -2, -2],
+      [-2, 0, 0, 0, 10, 0, 0, 0, -2],
+      [-2, -2, 0, 0, 10, 0, 0, -2, -2],
+      [-4, -4, -4, -4, 5, -4, -4, -4, -4],
+      [-2, 0, 2, 2, 15, 2, 2, 0, -2],
+      [-4, -2, 0, -2, 5, -2, 0, -2, -4],
+      [-5, -5, -2, 0, 0, 0, -2, -5, -5]),
+    rows(                                                              // PAWN
+      [0, 5, 10, 20, 25, 20, 10, 5, 0],
+      [60, 80, 110, 150, 170, 150, 110, 80, 60],
+      [60, 80, 100, 130, 140, 130, 100, 80, 60],
+      [50, 65, 85, 100, 110, 100, 85, 65, 50],
+      [35, 45, 55, 70, 75, 70, 55, 45, 35],
+      [-5, 0, 10, 0, 15, 0, 10, 0, -5],
+      [-10, 0, 0, 0, 5, 0, 0, 0, -10],
+      Z9, Z9, Z9)
+  ];
+  var PST_EG = PST_MG.map(function (t) { return t ? t.slice() : null; });
+  (function () {
+    var k = PST_EG[KING];
+    for (var c = 3; c <= 5; c++) { k[63 + c] = -10; k[72 + c] = 0; k[81 + c] = 0; }
+    k[67] = -5;
+    var p = PST_EG[PAWN];
+    for (var i = 0; i < 9; i++) { p[i] += 10; for (var r = 1; r <= 4; r++) p[r * 9 + i] += 30; }
+  })();
+
+  var mgTab = new Int32Array(16 * 256), egTab = new Int32Array(16 * 256);
+  (function () {
+    for (var t = 1; t <= 7; t++) {
+      for (var i = 0; i < 90; i++) {
+        var sq = SQUARES[i], bsq = SQUARES[89 - i];
+        mgTab[t * 256 + sq] = MAT_MG[t] + PST_MG[t][i];
+        egTab[t * 256 + sq] = MAT_EG[t] + PST_EG[t][i];
+        mgTab[(t | 8) * 256 + bsq] = MAT_MG[t] + PST_MG[t][i];
+        egTab[(t | 8) * 256 + bsq] = MAT_EG[t] + PST_EG[t][i];
+      }
+    }
+  })();
+
+  // Zobrist keys (two 32-bit halves)
+  var rngState = 0x2545F491;
+  function rand32() {
+    var x = rngState;
+    x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+    rngState = x | 0;
+    return rngState;
+  }
+  var zLo = new Int32Array(16 * 256), zHi = new Int32Array(16 * 256);
+  for (var zi = 0; zi < 16 * 256; zi++) { zLo[zi] = rand32(); zHi[zi] = rand32(); }
+  var zSideLo = rand32(), zSideHi = rand32();
+
+  // ---------------------------------------------------------------------------
+  // Position state
+  // ---------------------------------------------------------------------------
+  var board = new Uint8Array(256);
+  var side = RED, halfmove = 0, fullmove = 1;
+  var kingSq = [0, 0];
+  var hashLo = 0, hashHi = 0;
+  var mgScore = [0, 0], egScore = [0, 0], phase = 0;
+  var pieceCount = new Int32Array(16);
+
+  var MAXH = 4096;
+  var hMove = new Int32Array(MAXH), hCap = new Uint8Array(MAXH), hChk = new Uint8Array(MAXH);
+  var hHalf = new Int16Array(MAXH), hLo = new Int32Array(MAXH), hHi = new Int32Array(MAXH);
+  var hply = 0;
+
+  function addPiece(sq, p) {
+    board[sq] = p;
+    var c = p >> 3, k = p * 256 + sq;
+    hashLo ^= zLo[k]; hashHi ^= zHi[k];
+    mgScore[c] += mgTab[k]; egScore[c] += egTab[k];
+    phase += PHASE_INC[p & 7];
+    pieceCount[p]++;
+  }
+  function removePiece(sq) {
+    var p = board[sq];
+    var c = p >> 3, k = p * 256 + sq;
+    hashLo ^= zLo[k]; hashHi ^= zHi[k];
+    mgScore[c] -= mgTab[k]; egScore[c] -= egTab[k];
+    phase -= PHASE_INC[p & 7];
+    pieceCount[p]--;
+    board[sq] = 0;
+  }
+
+  function sqName(sq) { return FILES.charAt(sqCol(sq)) + (9 - sqRow(sq)); }
+  function sqFromName(s) {
+    if (!s || s.length !== 2) return -1;
+    var c = FILES.indexOf(s.charAt(0)), rank = s.charCodeAt(1) - 48;
+    if (c < 0 || rank < 0 || rank > 9) return -1;
+    return (9 - rank + 3) * 16 + c + 3;
+  }
+
+  function loadFen(fen) {
+    var parts = String(fen || '').trim().split(/\s+/);
+    var rws = (parts[0] || '').split('/');
+    if (rws.length !== 10) throw new Error('FEN cờ tướng phải có 10 hàng');
+    var i;
+    for (i = 0; i < 256; i++) board[i] = 0;
+    for (i = 0; i < 16; i++) pieceCount[i] = 0;
+    mgScore[0] = mgScore[1] = egScore[0] = egScore[1] = 0;
+    phase = 0; hashLo = 0; hashHi = 0;
+    var kings = [-1, -1], kcount = [0, 0];
+    for (var r = 0; r < 10; r++) {
+      var col = 0, row = rws[r];
+      for (var j = 0; j < row.length; j++) {
+        var ch = row.charAt(j);
+        if (ch >= '1' && ch <= '9') { col += ch.charCodeAt(0) - 48; continue; }
+        if (ch === 'E') ch = 'B'; else if (ch === 'e') ch = 'b';
+        else if (ch === 'H') ch = 'N'; else if (ch === 'h') ch = 'n';
+        var p = PIECE_CHARS.indexOf(ch);
+        if (p <= 0 || ch === ' ' || col > 8) throw new Error('Ký tự FEN không hợp lệ: ' + ch);
+        var sq = (r + 3) * 16 + col + 3;
+        addPiece(sq, p);
+        if ((p & 7) === KING) { kings[p >> 3] = sq; kcount[p >> 3]++; }
+        col++;
+      }
+      if (col !== 9) throw new Error('Hàng FEN thứ ' + (r + 1) + ' không đủ 9 điểm');
+    }
+    if (kcount[0] !== 1 || kcount[1] !== 1) throw new Error('Mỗi bên phải có đúng 1 Tướng');
+    if (!IN_FORT[kings[0]] || !(kings[0] & 0x80) || !IN_FORT[kings[1]] || (kings[1] & 0x80)) throw new Error('Tướng phải ở trong cung');
+    kingSq[0] = kings[0]; kingSq[1] = kings[1];
+    side = parts[1] === 'b' ? BLACK : RED;
+    halfmove = parseInt(parts[4], 10); if (!(halfmove >= 0)) halfmove = 0;
+    fullmove = parseInt(parts[5], 10); if (!(fullmove >= 1)) fullmove = 1;
+    if (side === BLACK) { hashLo ^= zSideLo; hashHi ^= zSideHi; }
+    hply = 0;
+    if (isAttacked(kingSq[side ^ 1], side)) throw new Error('Thế cờ không hợp lệ: bên không tới lượt đang bị chiếu');
+  }
+
+  function getFen() {
+    var s = '';
+    for (var r = 0; r < 10; r++) {
+      var empty = 0;
+      for (var c = 0; c < 9; c++) {
+        var p = board[(r + 3) * 16 + c + 3];
+        if (!p) { empty++; continue; }
+        if (empty) { s += empty; empty = 0; }
+        s += PIECE_CHARS.charAt(p);
+      }
+      if (empty) s += empty;
+      if (r < 9) s += '/';
+    }
+    return s + ' ' + (side === RED ? 'w' : 'b') + ' - - ' + halfmove + ' ' + fullmove;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Attacks & move generation
+  // ---------------------------------------------------------------------------
+  function isAttacked(sq, by) {
+    var b8 = by << 3, i, t, p, d;
+    var kn = KNIGHT | b8;
+    for (i = 0; i < 8; i++) {
+      if (board[sq + HA_D[i]] === kn && !board[sq + HA_LEG[i]]) return true;
+    }
+    var ro = ROOK | b8, ca = CANNON | b8, ki = KING | b8;
+    for (i = 0; i < 4; i++) {
+      d = KING_D[i];
+      t = sq + d;
+      while (IN_BOARD[t] && !board[t]) t += d;
+      if (!IN_BOARD[t]) continue;
+      p = board[t];
+      if (p === ro) return true;
+      if (p === ki && (d === 16 || d === -16)) return true;
+      t += d;
+      while (IN_BOARD[t] && !board[t]) t += d;
+      if (IN_BOARD[t] && board[t] === ca) return true;
+    }
+    var pa = PAWN | b8;
+    if (by === RED) {
+      if (board[sq + 16] === pa) return true;
+      if (board[sq - 1] === pa && !((sq - 1) & 0x80)) return true;
+      if (board[sq + 1] === pa && !((sq + 1) & 0x80)) return true;
+    } else {
+      if (board[sq - 16] === pa) return true;
+      if (board[sq - 1] === pa && ((sq - 1) & 0x80)) return true;
+      if (board[sq + 1] === pa && ((sq + 1) & 0x80)) return true;
+    }
+    return false;
+  }
+  function inCheck(c) { return isAttacked(kingSq[c], c ^ 1); }
+
+  function genMoves(out, n, capsOnly) {
+    var us = side, them = us ^ 1, red = us === RED;
+    for (var k = 0; k < 90; k++) {
+      var sq = SQUARES[k], p = board[sq];
+      if (!p || (p >> 3) !== us) continue;
+      var t = p & 7, to, cp, i, d;
+      if (t === ROOK) {
+        for (i = 0; i < 4; i++) {
+          d = KING_D[i]; to = sq + d;
+          while (IN_BOARD[to]) {
+            cp = board[to];
+            if (!cp) { if (!capsOnly) out[n++] = sq | (to << 8); }
+            else { if ((cp >> 3) === them) out[n++] = sq | (to << 8) | (cp << 16); break; }
+            to += d;
+          }
+        }
+      } else if (t === CANNON) {
+        for (i = 0; i < 4; i++) {
+          d = KING_D[i]; to = sq + d;
+          while (IN_BOARD[to] && !board[to]) { if (!capsOnly) out[n++] = sq | (to << 8); to += d; }
+          if (!IN_BOARD[to]) continue;
+          to += d;
+          while (IN_BOARD[to]) {
+            cp = board[to];
+            if (cp) { if ((cp >> 3) === them) out[n++] = sq | (to << 8) | (cp << 16); break; }
+            to += d;
+          }
+        }
+      } else if (t === KNIGHT) {
+        for (i = 0; i < 8; i++) {
+          to = sq + KNIGHT_D[i];
+          if (!IN_BOARD[to] || board[sq + KNIGHT_LEG[i]]) continue;
+          cp = board[to];
+          if (!cp) { if (!capsOnly) out[n++] = sq | (to << 8); }
+          else if ((cp >> 3) === them) out[n++] = sq | (to << 8) | (cp << 16);
+        }
+      } else if (t === PAWN) {
+        to = sq + (red ? -16 : 16);
+        if (IN_BOARD[to]) {
+          cp = board[to];
+          if (!cp) { if (!capsOnly) out[n++] = sq | (to << 8); }
+          else if ((cp >> 3) === them) out[n++] = sq | (to << 8) | (cp << 16);
+        }
+        if (red ? !(sq & 0x80) : (sq & 0x80)) {
+          for (i = -1; i <= 1; i += 2) {
+            to = sq + i;
+            if (!IN_BOARD[to]) continue;
+            cp = board[to];
+            if (!cp) { if (!capsOnly) out[n++] = sq | (to << 8); }
+            else if ((cp >> 3) === them) out[n++] = sq | (to << 8) | (cp << 16);
+          }
+        }
+      } else if (t === BISHOP) {
+        for (i = 0; i < 4; i++) {
+          to = sq + BISHOP_D[i];
+          if (!IN_BOARD[to] || ((to & 0x80) !== 0) !== red || board[sq + BISHOP_EYE[i]]) continue;
+          cp = board[to];
+          if (!cp) { if (!capsOnly) out[n++] = sq | (to << 8); }
+          else if ((cp >> 3) === them) out[n++] = sq | (to << 8) | (cp << 16);
+        }
+      } else {   // KING or ADVISOR
+        var dirs = t === KING ? KING_D : ADV_D;
+        for (i = 0; i < 4; i++) {
+          to = sq + dirs[i];
+          if (!IN_FORT[to] || ((to & 0x80) !== 0) !== red) continue;
+          cp = board[to];
+          if (!cp) { if (!capsOnly) out[n++] = sq | (to << 8); }
+          else if ((cp >> 3) === them) out[n++] = sq | (to << 8) | (cp << 16);
+        }
+      }
+    }
+    return n;
+  }
+
+  function makeMove(m) {
+    var from = m & 255, to = (m >> 8) & 255;
+    var p = board[from], cap = board[to];
+    hMove[hply] = m; hCap[hply] = cap; hChk[hply] = 0; hHalf[hply] = halfmove;
+    hLo[hply] = hashLo; hHi[hply] = hashHi;
+    hply++;
+    if (cap) removePiece(to);
+    removePiece(from);
+    addPiece(to, p);
+    if ((p & 7) === KING) kingSq[p >> 3] = to;
+    halfmove = cap ? 0 : halfmove + 1;
+    if (side === BLACK) fullmove++;
+    side ^= 1;
+    hashLo ^= zSideLo; hashHi ^= zSideHi;
+  }
+
+  function unmakeMove() {
+    hply--;
+    var m = hMove[hply], from = m & 255, to = (m >> 8) & 255;
+    side ^= 1;
+    if (side === BLACK) fullmove--;
+    var p = board[to];
+    removePiece(to);
+    addPiece(from, p);
+    if ((p & 7) === KING) kingSq[p >> 3] = from;
+    var cap = hCap[hply];
+    if (cap) addPiece(to, cap);
+    halfmove = hHalf[hply];
+    hashLo = hLo[hply]; hashHi = hHi[hply];
+  }
+
+  function makeNull() {
+    hMove[hply] = 0; hCap[hply] = 0; hChk[hply] = 0; hHalf[hply] = halfmove;
+    hLo[hply] = hashLo; hHi[hply] = hashHi;
+    hply++;
+    side ^= 1;
+    hashLo ^= zSideLo; hashHi ^= zSideHi;
+  }
+  function unmakeNull() {
+    hply--;
+    side ^= 1;
+    halfmove = hHalf[hply];
+    hashLo = hLo[hply]; hashHi = hHi[hply];
+  }
+
+  // Repetition: 0 = none; otherwise 1 | 2 (side to move checked every move) | 4 (opponent checked every move)
+  function repStatus() {
+    var selfSide = false, selfChk = true, oppChk = true;
+    for (var i = hply - 1; i >= 0; i--) {
+      if (hMove[i] === 0 || hCap[i] !== 0) break;
+      if (selfSide) {
+        if (!hChk[i]) selfChk = false;
+        if (hLo[i] === hashLo && hHi[i] === hashHi) return 1 | (selfChk ? 2 : 0) | (oppChk ? 4 : 0);
+      } else if (!hChk[i]) oppChk = false;
+      selfSide = !selfSide;
+    }
+    return 0;
+  }
+
+  function attackersOf(c) {
+    var c8 = c << 3;
+    return pieceCount[ROOK | c8] + pieceCount[KNIGHT | c8] + pieceCount[CANNON | c8] + pieceCount[PAWN | c8];
+  }
+  function hasMajor(c) {
+    var c8 = c << 3;
+    return (pieceCount[ROOK | c8] + pieceCount[KNIGHT | c8] + pieceCount[CANNON | c8]) > 0;
+  }
+  function deadDraw() { return attackersOf(RED) === 0 && attackersOf(BLACK) === 0; }
+
+  function legalMoves() {
+    var buf = [], n = genMoves(buf, 0, false), res = [];
+    for (var i = 0; i < n; i++) {
+      makeMove(buf[i]);
+      if (!inCheck(side ^ 1)) res.push(buf[i]);
+      unmakeMove();
+    }
+    return res;
+  }
+
+  function moveToUci(m) { return sqName(m & 255) + sqName((m >> 8) & 255); }
+  function parseUci(str, legal) {
+    var s = String(str || '').trim().toLowerCase();
+    var mm = /^([a-i][0-9])-?([a-i][0-9])$/.exec(s);
+    if (!mm) return 0;
+    var from = sqFromName(mm[1]), to = sqFromName(mm[2]);
+    legal = legal || legalMoves();
+    for (var i = 0; i < legal.length; i++) {
+      if ((legal[i] & 255) === from && ((legal[i] >> 8) & 255) === to) return legal[i];
+    }
+    return 0;
+  }
+
+  // Make a move and record whether it gives check (used for repetition rules)
+  function playMove(m) {
+    makeMove(m);
+    hChk[hply - 1] = inCheck(side) ? 1 : 0;
+  }
+
+  function gameStatus() {
+    var moves = legalMoves(), chk = inCheck(side);
+    if (!moves.length) return { over: true, reason: chk ? 'checkmate' : 'stalemate', check: chk };
+    if (deadDraw()) return { over: true, reason: 'insufficient', check: chk };
+    return { over: false, check: chk, moves: moves.length };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Evaluation
+  // ---------------------------------------------------------------------------
+  function evaluate() {
+    var ph = phase > PHASE_MAX ? PHASE_MAX : phase;
+    var mg = mgScore[RED] - mgScore[BLACK];
+    var eg = egScore[RED] - egScore[BLACK];
+    var score = ((mg * ph + eg * (PHASE_MAX - ph)) / PHASE_MAX) | 0;
+    if (score > 0 && attackersOf(RED) === 0) score = score >> 3;
+    else if (score < 0 && attackersOf(BLACK) === 0) score = -((-score) >> 3);
+    score += side === RED ? 10 : -10;
+    return side === RED ? score : -score;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Search
+  // ---------------------------------------------------------------------------
+  var INF = 32000, MATE = 31000, MATE_BOUND = 30000, BAN = 29000, WIN_BOUND = 28000, MAX_PLY = 64, MPP = 128;
+  var TT_EXACT = 1, TT_LOWER = 2, TT_UPPER = 3;
+  var TT_SIZE = 1 << 20, TT_MASK = TT_SIZE - 1;
+  var ttKey = null, ttMove, ttScore, ttDepth, ttFlag;
+  var moveBuf = null, scoreBuf, pvTable, pvLen, killers, historyTab;
+  var nodes = 0, stopFlag = false, deadline = 0, rootDepth = 1;
+  var rootBest = 0, rootBestScore = 0, rootPv = [];
+  var now = (typeof performance !== 'undefined' && performance.now) ?
+    function () { return performance.now(); } : function () { return Date.now(); };
+
+  function ensureTables() {
+    if (ttKey) return;
+    ttKey = new Int32Array(TT_SIZE); ttMove = new Int32Array(TT_SIZE);
+    ttScore = new Int16Array(TT_SIZE); ttDepth = new Int8Array(TT_SIZE); ttFlag = new Uint8Array(TT_SIZE);
+    moveBuf = new Int32Array(MAX_PLY * MPP); scoreBuf = new Int32Array(MAX_PLY * MPP);
+    pvTable = new Int32Array(MAX_PLY * MAX_PLY); pvLen = new Int32Array(MAX_PLY);
+    killers = new Int32Array(MAX_PLY * 2); historyTab = new Int32Array(16 * 256);
+  }
+
+  function repValue(st, ply) {
+    var v = ((st & 2) ? -(BAN - ply) : 0) + ((st & 4) ? (BAN - ply) : 0);
+    return v;
+  }
+
+  function ttStore(depth, flag, score, move, ply) {
+    var idx = hashLo & TT_MASK;
+    if (ttFlag[idx] && ttKey[idx] === hashHi && ttDepth[idx] > depth && flag !== TT_EXACT) return;
+    if (score > WIN_BOUND) score += ply; else if (score < -WIN_BOUND) score -= ply;
+    ttKey[idx] = hashHi; ttMove[idx] = move; ttScore[idx] = score; ttDepth[idx] = depth; ttFlag[idx] = flag;
+  }
+
+  function scoreMoves(start, end, ttm, ply) {
+    for (var i = start; i < end; i++) {
+      var m = moveBuf[i], s, cap = (m >> 16) & 7;
+      if (m === ttm) s = 3000000;
+      else if (cap) s = 2000000 + ORDER_VAL[cap] * 100 - ORDER_VAL[board[m & 255] & 7];
+      else if (m === killers[ply * 2]) s = 1800000;
+      else if (m === killers[ply * 2 + 1]) s = 1700000;
+      else s = historyTab[board[m & 255] * 256 + ((m >> 8) & 255)];
+      scoreBuf[i] = s;
+    }
+  }
+  function pickNext(i, end) {
+    var bi = i, bs = scoreBuf[i];
+    for (var j = i + 1; j < end; j++) if (scoreBuf[j] > bs) { bs = scoreBuf[j]; bi = j; }
+    if (bi !== i) {
+      var tm = moveBuf[i]; moveBuf[i] = moveBuf[bi]; moveBuf[bi] = tm;
+      var ts = scoreBuf[i]; scoreBuf[i] = scoreBuf[bi]; scoreBuf[bi] = ts;
+    }
+  }
+
+  function quiesce(alpha, beta, ply) {
+    nodes++;
+    if ((nodes & 2047) === 0 && now() >= deadline) stopFlag = true;
+    if (stopFlag) return 0;
+    if (ply >= MAX_PLY - 1) return evaluate();
+    var inChk = inCheck(side), best, stand = 0;
+    if (inChk) {
+      best = -MATE + ply;
+    } else {
+      stand = evaluate();
+      if (stand >= beta) return stand;
+      if (stand > alpha) alpha = stand;
+      best = stand;
+    }
+    var base = ply * MPP;
+    var end = genMoves(moveBuf, base, !inChk);
+    scoreMoves(base, end, 0, ply);
+    var legal = 0;
+    for (var i = base; i < end; i++) {
+      pickNext(i, end);
+      var m = moveBuf[i];
+      if (!inChk && stand + SIMPLE_VAL[(m >> 16) & 7] + 200 < alpha) continue;
+      makeMove(m);
+      if (inCheck(side ^ 1)) { unmakeMove(); continue; }
+      legal++;
+      var score = -quiesce(-beta, -alpha, ply + 1);
+      unmakeMove();
+      if (stopFlag) return 0;
+      if (score > best) {
+        best = score;
+        if (score > alpha) {
+          alpha = score;
+          if (score >= beta) return score;
+        }
+      }
+    }
+    if (inChk && legal === 0) return -MATE + ply;
+    return best;
+  }
+
+  function search(depth, alpha, beta, ply, doNull) {
+    if (ply >= MAX_PLY - 1) return evaluate();
+    pvLen[ply] = 0;
+    var inChk = inCheck(side);
+    if (inChk && ply < rootDepth * 2 + 2) depth++;
+    if (depth <= 0) return quiesce(alpha, beta, ply);
+    nodes++;
+    if ((nodes & 2047) === 0 && now() >= deadline) stopFlag = true;
+    if (stopFlag) return 0;
+    var isPV = (beta - alpha) > 1;
+    if (ply > 0) {
+      var rs = repStatus();
+      if (rs) return repValue(rs, ply);
+      if (deadDraw()) return 0;
+      var ma = -MATE + ply; if (alpha < ma) alpha = ma;
+      var mb = MATE - ply - 1; if (beta > mb) beta = mb;
+      if (alpha >= beta) return alpha;
+    }
+    var idx = hashLo & TT_MASK, ttm = 0;
+    if (ttFlag[idx] && ttKey[idx] === hashHi) {
+      ttm = ttMove[idx];
+      if (ply > 0 && !isPV && ttDepth[idx] >= depth) {
+        var ts = ttScore[idx];
+        if (ts > WIN_BOUND) ts -= ply; else if (ts < -WIN_BOUND) ts += ply;
+        var tf = ttFlag[idx];
+        if (tf === TT_EXACT || (tf === TT_LOWER && ts >= beta) || (tf === TT_UPPER && ts <= alpha)) return ts;
+      }
+    }
+    var staticEval = inChk ? -INF : evaluate();
+    if (!isPV && !inChk && ply > 0 && Math.abs(beta) < WIN_BOUND) {
+      if (depth <= 3 && staticEval - 120 * depth >= beta) return staticEval;
+      if (doNull && depth >= 3 && staticEval >= beta && hasMajor(side)) {
+        var R = depth > 6 ? 3 : 2;
+        makeNull();
+        var ns = -search(depth - 1 - R, -beta, -beta + 1, ply + 1, false);
+        unmakeNull();
+        if (stopFlag) return 0;
+        if (ns >= beta) return ns > WIN_BOUND ? beta : ns;
+      }
+    }
+    var base = ply * MPP;
+    var end = genMoves(moveBuf, base, false);
+    scoreMoves(base, end, ttm, ply);
+    var legal = 0, best = -INF, bestMove = 0, origAlpha = alpha;
+    var futile = !isPV && !inChk && ply > 0 && depth <= 2 && staticEval + 150 * depth <= alpha;
+    for (var i = base; i < end; i++) {
+      pickNext(i, end);
+      var m = moveBuf[i];
+      var quiet = !((m >> 16) & 15);
+      makeMove(m);
+      if (inCheck(side ^ 1)) { unmakeMove(); continue; }
+      legal++;
+      var givesCheck = inCheck(side);
+      hChk[hply - 1] = givesCheck ? 1 : 0;
+      if (futile && quiet && legal > 1 && !givesCheck) { unmakeMove(); continue; }
+      var score;
+      if (legal === 1) {
+        score = -search(depth - 1, -beta, -alpha, ply + 1, true);
+      } else {
+        var red = 0;
+        if (depth >= 3 && quiet && !inChk && !givesCheck && legal > 3) {
+          red = (legal > 10 && depth >= 5) ? 2 : 1;
+          if (isPV || m === killers[ply * 2] || m === killers[ply * 2 + 1]) red--;
+        }
+        score = -search(depth - 1 - red, -alpha - 1, -alpha, ply + 1, true);
+        if (score > alpha && red > 0) score = -search(depth - 1, -alpha - 1, -alpha, ply + 1, true);
+        if (score > alpha && score < beta) score = -search(depth - 1, -beta, -alpha, ply + 1, true);
+      }
+      unmakeMove();
+      if (stopFlag) return 0;
+      if (score > best) {
+        best = score; bestMove = m;
+        if (score > alpha) {
+          alpha = score;
+          var row = ply * MAX_PLY, crow = (ply + 1) * MAX_PLY, cl = pvLen[ply + 1];
+          pvTable[row] = m;
+          for (var j = 0; j < cl; j++) pvTable[row + 1 + j] = pvTable[crow + j];
+          pvLen[ply] = cl + 1;
+          if (ply === 0) {
+            rootBest = m; rootBestScore = score;
+            rootPv = Array.prototype.slice.call(pvTable, 0, pvLen[0]);
+          }
+          if (score >= beta) {
+            if (quiet) {
+              if (killers[ply * 2] !== m) { killers[ply * 2 + 1] = killers[ply * 2]; killers[ply * 2] = m; }
+              var hix = board[m & 255] * 256 + ((m >> 8) & 255);
+              historyTab[hix] += depth * depth;
+              if (historyTab[hix] > 1000000) for (var h = 0; h < historyTab.length; h++) historyTab[h] >>= 1;
+            }
+            break;
+          }
+        }
+      }
+    }
+    if (legal === 0) return -MATE + ply;      // xiangqi: no legal move = loss (mate or stalemate)
+    ttStore(depth, best >= beta ? TT_LOWER : (best > origAlpha ? TT_EXACT : TT_UPPER), best, bestMove, ply);
+    return best;
+  }
+
+  function mateIn(score) {
+    if (score > MATE_BOUND) return Math.ceil((MATE - score) / 2);
+    if (score < -MATE_BOUND) return -Math.ceil((MATE + score) / 2);
+    return 0;
+  }
+
+  function extendPv(pv, maxLen) {
+    var played = 0, out = pv.slice();
+    for (var i = 0; i < out.length; i++) {
+      if (legalMoves().indexOf(out[i]) < 0) { out.length = i; break; }
+      playMove(out[i]); played++;
+      if (repStatus()) { out.length = i + 1; break; }
+    }
+    while (ttKey && out.length < maxLen && out.length === played) {
+      var idx = hashLo & TT_MASK;
+      if (!ttFlag[idx] || ttKey[idx] !== hashHi || !ttMove[idx]) break;
+      var m = ttMove[idx];
+      if (legalMoves().indexOf(m) < 0) break;
+      playMove(m); played++; out.push(m);
+      if (repStatus()) break;
+    }
+    while (played-- > 0) unmakeMove();
+    return out;
+  }
+
+  function createSearch(opts) {
+    opts = opts || {};
+    var book = opts.noBook ? null : bookLine();
+    if (book && legalMoves().length) {
+      var bookInfo = {
+        depth: 0, score: 0, mate: 0, win: 0, move: book.line[0], pv: book.line.slice(), nodes: 0, time: 0, nps: 0,
+        book: true, bookName: book.name
+      }, served = false;
+      return {
+        step: function () { if (served) return null; served = true; return bookInfo; },
+        result: function () { return served ? bookInfo : null; },
+        noMoves: false
+      };
+    }
+    ensureTables();
+    var timeMs = Math.max(30, opts.timeMs || 1000);
+    var maxDepth = Math.min(opts.maxDepth || 60, MAX_PLY - 4);
+    var t0 = now();
+    deadline = t0 + timeMs; stopFlag = false; nodes = 0;
+    for (var i = 0; i < historyTab.length; i++) historyTab[i] >>= 2;
+    for (i = 0; i < killers.length; i++) killers[i] = 0;
+    var rootMoves = legalMoves();
+    if (rootMoves.length === 1) maxDepth = Math.min(maxDepth, 4);
+    var depth = 0, done = rootMoves.length === 0, last = null;
+
+    function mk(d, score, pv) {
+      var t = Math.max(1, now() - t0);
+      var full = extendPv(pv, Math.max(d, 8));
+      return {
+        depth: d, score: score, mate: mateIn(score),
+        win: (score > WIN_BOUND && score <= MATE_BOUND) ? 1 : ((score < -WIN_BOUND && score >= -MATE_BOUND) ? -1 : 0),
+        move: full[0] ? moveToUci(full[0]) : (pv[0] ? moveToUci(pv[0]) : null),
+        pv: full.map(moveToUci), nodes: nodes, time: Math.round(t), nps: Math.round(nodes * 1000 / t)
+      };
+    }
+    return {
+      step: function () {
+        if (done) return null;
+        if (depth >= maxDepth) { done = true; return null; }
+        if (depth > 0 && (now() - t0) > timeMs * 0.55) { done = true; return null; }
+        if (last && last.mate !== 0 && depth >= Math.abs(last.mate) * 2 + 2) { done = true; return null; }
+        depth++;
+        rootDepth = depth;
+        rootBest = 0; rootBestScore = -INF; rootPv = [];
+        var score = search(depth, -INF, INF, 0, false);
+        if (stopFlag) {
+          done = true;
+          if (rootBest && rootPv.length) { last = mk(depth, rootBestScore, rootPv); return last; }
+          return null;
+        }
+        var pv = Array.prototype.slice.call(pvTable, 0, pvLen[0]);
+        if (!pv.length && rootBest) pv = rootPv;
+        if (!pv.length && rootMoves.length) pv = [rootMoves[0]];
+        last = mk(depth, score, pv);
+        return last;
+      },
+      result: function () { return last; },
+      noMoves: rootMoves.length === 0
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Small opening book (main lines only); keyed by board + side to move
+  // ---------------------------------------------------------------------------
+  var BOOK_LINES = [
+    ['Pháo đầu đối Bình phong Mã', 'h2e2 h9g7 h0g2 i9h9 i0h0 b9c7 c3c4 g6g5'],
+    ['Pháo đầu đối Bình phong Mã', 'b2e2 b9c7 b0c2 a9b9 a0b0 h9g7 g3g4 c6c5'],
+    ['Pháo đầu đối Bình phong Mã', 'h2e2 b9c7 h0g2 h9g7 i0h0 i9h9'],
+    ['Thuận pháo', 'h2e2 h7e7 h0g2 h9g7 i0h0 i9i8'],
+    ['Nghịch pháo', 'h2e2 b7e7 h0g2 b9c7 i0h0 a9b9'],
+    ['Tiên nhân chỉ lộ', 'c3c4 g6g5'],
+    ['Tiên nhân chỉ lộ', 'g3g4 c6c5'],
+    ['Khởi mã cục', 'h0g2 g6g5'],
+    ['Khởi mã cục', 'b0c2 c6c5'],
+    ['Phi tượng cục', 'g0e2 g6g5'],
+    ['Phi tượng cục', 'c0e2 c6c5']
+  ];
+  var bookMap = null;
+  function positionKey() { var f = getFen().split(' '); return f[0] + ' ' + f[1]; }
+  function buildBook() {
+    bookMap = {};
+    for (var l = 0; l < BOOK_LINES.length; l++) {
+      loadFen(START_FEN);
+      var mv = BOOK_LINES[l][1].split(' ');
+      for (var i = 0; i < mv.length; i++) {
+        var key = positionKey();
+        if (!bookMap[key]) bookMap[key] = { name: BOOK_LINES[l][0], line: mv.slice(i) };
+        var m = parseUci(mv[i]);
+        if (!m) throw new Error('Sách khai cuộc lỗi: ' + mv[i]);
+        makeMove(m);
+      }
+    }
+    loadFen(START_FEN);
+  }
+  function bookLine() { return bookMap ? (bookMap[positionKey()] || null) : null; }
+
+  function perft(depth) {
+    if (depth === 0) return 1;
+    var buf = [], n = genMoves(buf, 0, false), count = 0;
+    for (var i = 0; i < n; i++) {
+      makeMove(buf[i]);
+      if (!inCheck(side ^ 1)) count += depth === 1 ? 1 : perft(depth - 1);
+      unmakeMove();
+    }
+    return count;
+  }
+
+  buildBook();
+
+  return {
+    START_FEN: START_FEN,
+    loadFen: loadFen,
+    getFen: getFen,
+    legalMoves: legalMoves,
+    makeMove: makeMove,
+    playMove: playMove,
+    unmakeMove: unmakeMove,
+    moveToUci: moveToUci,
+    parseUci: parseUci,
+    gameStatus: gameStatus,
+    createSearch: createSearch,
+    perft: perft,
+    evaluate: evaluate,
+    repStatus: repStatus,
+    bookLine: bookLine,
+    turn: function () { return side === RED ? 'w' : 'b'; },
+    inCheck: function () { return inCheck(side); },
+    hash: function () { return [hashLo, hashHi]; },
+    debugState: function () { return { mg: mgScore.slice(), eg: egScore.slice(), phase: phase, counts: Array.prototype.slice.call(pieceCount) }; },
+    sqName: sqName,
+    sqFromName: sqFromName,
+    moveFrom: function (m) { return sqIdx(m & 255); },
+    moveTo: function (m) { return sqIdx((m >> 8) & 255); },
+    isCapture: function (m) { return ((m >> 16) & 15) !== 0; }
+  };
+}
+
+(function () {
+  'use strict';
+
+  // ===========================================================================
+  // Constants
+  // ===========================================================================
+  var STORE_KEY = 'nuoc-di-tot-nhat-co-tuong.v1';
+  var START_FEN = 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1';
+  var FILES = 'abcdefghi';
+  var PIECE_NAMES = { k: 'Tướng', a: 'Sĩ', b: 'Tượng', n: 'Mã', r: 'Xe', c: 'Pháo', p: 'Tốt' };
+  var NOTE_LETTER = { k: 'Tg', a: 'S', b: 'T', n: 'M', r: 'X', c: 'P', p: 'B' };
+  var HAN = {
+    w: { k: '帥', a: '仕', b: '相', n: '傌', r: '俥', c: '炮', p: '兵' },
+    b: { k: '將', a: '士', b: '象', n: '馬', r: '車', c: '砲', p: '卒' }
+  };
+  var COLOR_NAMES = { w: 'Đỏ', b: 'Đen' };
+  var MAX_COUNT = { k: 1, a: 2, b: 2, n: 2, r: 2, c: 2, p: 5 };
+  var ADV_SQ = { w: [84, 86, 76, 66, 68], b: [3, 5, 13, 21, 23] };
+  var ELE_SQ = { w: [83, 87, 63, 67, 71, 47, 51], b: [2, 6, 18, 22, 26, 38, 42] };
+  var THINK_OPTIONS = [1000, 2000, 3000, 5000, 10000];
+  var MAIN_THREAD_MAX_MS = 2500;
+
+  var ui = XqEngineModule();          // rules helper on the main thread (never searches)
+
+  // ===========================================================================
+  // Helpers
+  // ===========================================================================
+  function $(id) { return document.getElementById(id); }
+  function colorOf(p) { return !p ? null : (p === p.toUpperCase() ? 'w' : 'b'); }
+  function typeOf(p) { return p ? p.toLowerCase() : null; }
+  function opp(c) { return c === 'w' ? 'b' : 'w'; }
+  function rowOf(i) { return (i / 9) | 0; }
+  function colOf(i) { return i % 9; }
+  function sqName(i) { return FILES.charAt(i % 9) + (9 - ((i / 9) | 0)); }
+  function sqIndex(name) {
+    if (!name || name.length < 2) return -1;
+    var f = FILES.indexOf(name.charAt(0)), r = name.charCodeAt(1) - 48;
+    if (f < 0 || r < 0 || r > 9) return -1;
+    return (9 - r) * 9 + f;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function pieceLabel(pc) { return PIECE_NAMES[typeOf(pc)] + ' ' + COLOR_NAMES[colorOf(pc)]; }
+  function pieceSvg(pc, cls) {
+    var c = colorOf(pc), t = typeOf(pc), vn = settings.labels === 'vn';
+    var label = vn ? PIECE_NAMES[t] : HAN[c][t];
+    var fs = vn ? (label.length >= 5 ? 23 : label.length === 4 ? 27 : label.length === 3 ? 31 : 36) : 54;
+    return '<svg class="' + (cls || 'pc') + '" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<use href="#xq-disc-' + c + '"></use>' +
+      '<text class="pc-t ' + (c === 'w' ? 'red' : 'blk') + (vn ? ' vn' : '') + '" x="50" y="51" font-size="' + fs + '">' +
+      label + '</text></svg>';
+  }
+
+  // ===========================================================================
+  // Position model: pos[0..89], index = row * 9 + col, row 0 = Black's back rank
+  // ===========================================================================
+  var state = emptyState();
+  var settings = { auto: false, thinkMs: 3000, labels: 'han' };
+  var history = [], hIndex = -1;
+  var tool = 'move';            // 'move' | 'erase' | piece letter
+  var selected = -1;
+  var targets = null;           // legal destinations of the selected / dragged piece
+  var awaitingOpponent = false, lastPlayed = null;
+  var lastResult = null;        // { error } | { fen, job }
+  var currentJob = null;
+  var autoTimer = null;
+
+  function emptyState() {
+    var pos = [];
+    for (var i = 0; i < 90; i++) pos.push('');
+    return { pos: pos, me: 'w', fullmove: 1, lastMove: null };
+  }
+  function cloneState(s) {
+    return { pos: s.pos.slice(), me: s.me, fullmove: s.fullmove, lastMove: s.lastMove ? { from: s.lastMove.from, to: s.lastMove.to } : null };
+  }
+
+  function parseFenToState(fen, keepMe) {
+    var parts = String(fen || '').trim().split(/\s+/);
+    var rows = (parts[0] || '').split('/');
+    if (rows.length !== 10) throw new Error('FEN cờ tướng phải có đủ 10 hàng, ngăn cách bởi dấu "/".');
+    var s = emptyState();
+    for (var r = 0; r < 10; r++) {
+      var row = rows[r], count = 0;
+      for (var j = 0; j < row.length; j++) {
+        var ch = row.charAt(j);
+        if (ch >= '1' && ch <= '9') { count += +ch; continue; }
+        if (ch === 'E') ch = 'B'; else if (ch === 'e') ch = 'b';
+        else if (ch === 'H') ch = 'N'; else if (ch === 'h') ch = 'n';
+        if (!/^[kabnrcpKABNRCP]$/.test(ch)) throw new Error('Ký tự không hợp lệ trong FEN: "' + ch + '".');
+        if (count >= 9) { count = 10; break; }
+        s.pos[r * 9 + count] = ch; count++;
+      }
+      if (count !== 9) throw new Error('Hàng thứ ' + (r + 1) + ' của FEN không có đúng 9 điểm.');
+    }
+    var sd = (parts[1] || '').toLowerCase();
+    s.me = sd === 'b' ? 'b' : ((sd === 'w' || sd === 'r') ? 'w' : (keepMe || 'w'));
+    var fm = parseInt(parts[5], 10);
+    s.fullmove = fm >= 1 ? fm : 1;
+    return s;
+  }
+
+  function stateToFen(s, sideOverride) {
+    var rows = [];
+    for (var r = 0; r < 10; r++) {
+      var str = '', empty = 0;
+      for (var f = 0; f < 9; f++) {
+        var pc = s.pos[r * 9 + f];
+        if (!pc) { empty++; continue; }
+        if (empty) { str += empty; empty = 0; }
+        str += pc;
+      }
+      if (empty) str += empty;
+      rows.push(str);
+    }
+    return rows.join('/') + ' ' + (sideOverride || s.me) + ' - - 0 ' + s.fullmove;
+  }
+
+  // Where may a piece stand at all (independent of other pieces)?
+  function placeError(pc, i) {
+    var t = typeOf(pc), c = colorOf(pc), r = rowOf(i), f = colOf(i);
+    if (t === 'k') {
+      return (f >= 3 && f <= 5 && (c === 'w' ? r >= 7 : r <= 2)) ? '' : 'Tướng chỉ được đứng trong cung (9 điểm có đường chéo) của phe mình.';
+    }
+    if (t === 'a') return ADV_SQ[c].indexOf(i) >= 0 ? '' : 'Sĩ chỉ đứng được ở 5 điểm trên đường chéo trong cung của phe mình.';
+    if (t === 'b') return ELE_SQ[c].indexOf(i) >= 0 ? '' : 'Tượng không qua sông và chỉ đứng được ở 7 điểm của phe mình.';
+    if (t === 'p') {
+      var ok = c === 'w' ? (r <= 4 || (r <= 6 && f % 2 === 0)) : (r >= 5 || (r >= 3 && f % 2 === 0));
+      return ok ? '' : 'Tốt chưa qua sông chỉ đứng ở các cột 1, 3, 5, 7, 9 và không thể lùi về sau hàng xuất phát.';
+    }
+    return '';
+  }
+
+  function checkPosition(s) {
+    var counts = {}, kings = { K: -1, k: -1 }, i, pc;
+    for (i = 0; i < 90; i++) {
+      pc = s.pos[i];
+      if (!pc) continue;
+      counts[pc] = (counts[pc] || 0) + 1;
+      if (pc === 'K' || pc === 'k') kings[pc] = i;
+    }
+    var missing = [];
+    if (!counts.K) missing.push('thiếu Tướng Đỏ');
+    if (!counts.k) missing.push('thiếu Tướng Đen');
+    if (missing.length) {
+      return { ok: false, kind: 'kings', title: 'Thế cờ chưa hợp lệ', msg: 'Bàn cờ đang ' + missing.join(' và ') + '. Mỗi bên cần đúng một Tướng.' };
+    }
+    for (pc in counts) {
+      if (counts[pc] > MAX_COUNT[typeOf(pc)]) {
+        return {
+          ok: false, kind: 'counts', title: 'Thế cờ chưa hợp lệ',
+          msg: 'Bàn cờ có ' + counts[pc] + ' ' + pieceLabel(pc) + ', nhưng mỗi bên chỉ có tối đa ' + MAX_COUNT[typeOf(pc)] + ' ' + PIECE_NAMES[typeOf(pc)] + '.'
+        };
+      }
+    }
+    for (i = 0; i < 90; i++) {
+      pc = s.pos[i];
+      if (!pc) continue;
+      var err = placeError(pc, i);
+      if (err) return { ok: false, kind: 'placement', title: 'Thế cờ chưa hợp lệ', msg: pieceLabel(pc) + ' ở ' + sqName(i) + ' không hợp lệ. ' + err };
+    }
+    if (colOf(kings.K) === colOf(kings.k)) {
+      var col = colOf(kings.K), blocked = false;
+      for (var r = rowOf(kings.k) + 1; r < rowOf(kings.K); r++) if (s.pos[r * 9 + col]) { blocked = true; break; }
+      if (!blocked) {
+        return {
+          ok: false, kind: 'facing', title: 'Thế cờ không thể xảy ra',
+          msg: 'Hai Tướng đang đối mặt trên cùng một cột mà không có quân nào cản (lộ mặt Tướng). Hãy đặt một quân vào giữa hoặc dời một Tướng.'
+        };
+      }
+    }
+    var fen = stateToFen(s);
+    try { ui.loadFen(fen); } catch (e) {
+      return {
+        ok: false, kind: 'check', title: 'Thế cờ không thể xảy ra',
+        msg: 'Tướng ' + COLOR_NAMES[opp(s.me)] + ' của đối phương đang bị chiếu trong khi tới lượt bạn đi. Hãy kiểm tra lại vị trí quân, hoặc đổi bên bạn cầm.'
+      };
+    }
+    var st = ui.gameStatus();
+    if (st.over && st.reason === 'checkmate') return { ok: false, kind: 'over', mated: true, title: 'Bạn đã bị chiếu bí', msg: 'Tướng của bạn đang bị chiếu và không còn nước nào để thoát. Ván cờ đã kết thúc.' };
+    if (st.over && st.reason === 'stalemate') return { ok: false, kind: 'over', title: 'Bạn đã hết nước đi', msg: 'Bạn không bị chiếu nhưng không còn nước đi hợp lệ nào. Theo luật cờ tướng, bên hết nước đi bị xử thua.' };
+    if (st.over && st.reason === 'insufficient') return { ok: false, kind: 'over', title: 'Hòa: không còn quân tấn công', msg: 'Hai bên chỉ còn Tướng, Sĩ, Tượng nên không bên nào chiếu bí được. Ván cờ hòa.' };
+    return { ok: true, fen: fen, inCheck: !!st.check };
+  }
+
+  function legalTargetsFor(i) {
+    var pc = state.pos[i];
+    if (!pc) return null;
+    try { ui.loadFen(stateToFen(state, colorOf(pc))); } catch (e) { return null; }
+    var res = {}, moves = ui.legalMoves(), any = false;
+    for (var k = 0; k < moves.length; k++) {
+      if (ui.moveFrom(moves[k]) === i) { res[ui.moveTo(moves[k])] = 1; any = true; }
+    }
+    return any ? res : null;
+  }
+  function isLegalFor(from, to, color) {
+    try { ui.loadFen(stateToFen(state, color)); } catch (e) { return false; }
+    var moves = ui.legalMoves();
+    for (var k = 0; k < moves.length; k++) if (ui.moveFrom(moves[k]) === from && ui.moveTo(moves[k]) === to) return true;
+    return false;
+  }
+  function placeMarksFor(pc) {
+    var t = typeOf(pc);
+    if (t !== 'k' && t !== 'a' && t !== 'b' && t !== 'p') return null;
+    var res = {};
+    for (var i = 0; i < 90; i++) if (!placeError(pc, i) && state.pos[i] !== pc) res[i] = 1;
+    return res;
+  }
+  function countOf(pc) { var n = 0; for (var i = 0; i < 90; i++) if (state.pos[i] === pc) n++; return n; }
+
+  // ===========================================================================
+  // Engine (built-in, in a Web Worker when possible)
+  // ===========================================================================
+  function workerMain() {
+    var E = XqEngineModule();
+    self.onmessage = function (e) {
+      var d = e.data;
+      if (!d || d.type !== 'go') return;
+      try { E.loadFen(d.fen); } catch (err) {
+        self.postMessage({ type: 'error', id: d.id, message: String((err && err.message) || err) });
+        return;
+      }
+      var s = E.createSearch({ timeMs: d.timeMs, noBook: d.noBook }), info, last = null;
+      while ((info = s.step())) { last = info; self.postMessage({ type: 'info', id: d.id, info: info }); }
+      self.postMessage({ type: 'done', id: d.id, info: s.result() || last });
+    };
+    self.postMessage({ type: 'ready' });
+  }
+
+  var Engine = (function () {
+    var w = { worker: null, url: null, mode: null, job: null, timer: null, searcher: null };
+    var listeners = [], seq = 0;
+    function emit() { for (var i = 0; i < listeners.length; i++) listeners[i](); }
+    function norm(info) {
+      if (!info) return null;
+      return {
+        depth: info.depth, cp: info.mate ? 0 : info.score, mate: info.mate || 0, win: info.win || 0, pv: info.pv || [],
+        nodes: info.nodes || 0, nps: info.nps || 0, time: info.time || 0, book: !!info.book, bookName: info.bookName || ''
+      };
+    }
+    function ensureWorker() {
+      if (w.mode === 'main') return false;
+      if (w.worker) return true;
+      try {
+        if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) throw new Error('no worker');
+        if (!w.url) {
+          var src = XqEngineModule.toString() + '\n(' + workerMain.toString() + ')();';
+          w.url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
+        }
+        w.worker = new Worker(w.url);
+        w.worker.onmessage = onMessage;
+        w.worker.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); workerBroken(); };
+        w.mode = 'worker';
+        return true;
+      } catch (e) {
+        w.mode = 'main'; w.worker = null; emit();
+        return false;
+      }
+    }
+    function workerBroken() {
+      try { if (w.worker) w.worker.terminate(); } catch (e) { /* ignore */ }
+      w.worker = null; w.mode = 'main';
+      emit();
+      var j = w.job; w.job = null;
+      if (j && !j.cancelled) runMain(j);
+    }
+    function onMessage(e) {
+      var d = e.data, job = w.job;
+      if (!d || !job || d.id !== job.id) return;
+      if (d.type === 'info') { job.lastInfo = norm(d.info); job.onInfo(job.lastInfo); }
+      else if (d.type === 'done') { w.job = null; job.onDone(norm(d.info) || job.lastInfo || null); }
+      else if (d.type === 'error') { w.job = null; job.onDone(null); }
+    }
+    function runMain(job) {
+      clearTimeout(w.timer);
+      if (!w.searcher) w.searcher = XqEngineModule();
+      var E = w.searcher;
+      try { E.loadFen(job.fen); } catch (e) { job.onDone(null); return; }
+      w.job = job;
+      var search = null;
+      function tick() {
+        if (job.cancelled || w.job !== job) return;
+        if (!search) search = E.createSearch({ timeMs: Math.min(job.timeMs, MAIN_THREAD_MAX_MS), noBook: job.noBook });
+        var info = search.step();
+        if (info) {
+          job.lastInfo = norm(info);
+          job.onInfo(job.lastInfo);
+          w.timer = setTimeout(tick, 0);
+        } else {
+          w.job = null;
+          job.onDone(norm(search.result()) || job.lastInfo || null);
+        }
+      }
+      w.timer = setTimeout(tick, 40);
+    }
+    function analyze(job, onInfo, onDone) {
+      job.onInfo = onInfo; job.onDone = onDone;
+      job.id = ++seq;
+      job.engineName = 'Engine cờ tướng tích hợp';
+      if (ensureWorker()) {
+        if (w.job) {                                    // busy with an older search: restart the worker
+          try { w.worker.terminate(); } catch (e) { /* ignore */ }
+          w.worker = null;
+          if (!ensureWorker()) { runMain(job); return; }
+        }
+        w.job = job;
+        w.worker.postMessage({ type: 'go', id: job.id, fen: job.fen, timeMs: job.timeMs, noBook: !!job.noBook });
+      } else {
+        runMain(job);
+      }
+    }
+    function cancel(job) {
+      if (!job) return;
+      job.cancelled = true;
+      if (w.job === job) {
+        w.job = null;
+        clearTimeout(w.timer);
+        if (w.mode === 'worker' && w.worker) {
+          try { w.worker.terminate(); } catch (e) { /* ignore */ }
+          w.worker = null;
+        }
+      }
+    }
+    function finishEarly(job) {
+      if (!job || job.cancelled || w.job !== job) return;
+      var last = job.lastInfo || null;
+      cancel(job);
+      job.cancelled = false;
+      job.onDone(last);
+    }
+    function status() {
+      if (w.mode === 'main') return { cls: 'local', text: 'Engine cờ tướng tích hợp · chế độ dự phòng' };
+      return { cls: 'ok', text: 'Engine cờ tướng tích hợp · sẵn sàng' };
+    }
+    return {
+      analyze: analyze, cancel: cancel, finishEarly: finishEarly, status: status,
+      onChange: function (f) { listeners.push(f); },
+      mode: function () { return w.mode; }
+    };
+  })();
+
+  // ===========================================================================
+  // Editing
+  // ===========================================================================
+  function editMove(from, to) {
+    if (from === to || from < 0 || to < 0 || from > 89 || to > 89) return false;
+    var pc = state.pos[from];
+    if (!pc) return false;
+    var target = state.pos[to];
+    var err = placeError(pc, to);
+    if (err) { toast(err); render(); return false; }
+    if (target && typeOf(target) === 'k') { toast('Không thể ăn Tướng. Muốn thay đổi, hãy xóa Tướng trước.'); render(); return false; }
+    var warn = '';
+    if (awaitingOpponent && colorOf(pc) === opp(state.me) && !isLegalFor(from, to, colorOf(pc))) {
+      warn = 'Lưu ý: nước này không đúng luật cờ tướng, nhưng quân vẫn được đặt theo ý bạn.';
+    }
+    state.pos[to] = pc;
+    state.pos[from] = '';
+    state.lastMove = { from: from, to: to };
+    awaitingOpponent = false;
+    commit();
+    if (warn) toast(warn);
+    return true;
+  }
+
+  function placePiece(i, pc, toggle) {
+    if (i < 0 || i > 89 || !pc) return;
+    if (toggle && state.pos[i] === pc) {
+      state.pos[i] = '';
+    } else {
+      var err = placeError(pc, i);
+      if (err) { toast(err); render(); return; }
+      var t = typeOf(pc), cur = state.pos[i];
+      if (cur && typeOf(cur) === 'k' && cur !== pc) { toast('Không thể đặt đè lên Tướng. Hãy xóa Tướng trước.'); render(); return; }
+      if (t === 'k') {
+        for (var j = 0; j < 90; j++) if (j !== i && state.pos[j] === pc) state.pos[j] = '';
+      } else if (cur !== pc && countOf(pc) >= MAX_COUNT[t]) {
+        toast('Mỗi bên chỉ có tối đa ' + MAX_COUNT[t] + ' ' + PIECE_NAMES[t] + '. Bàn cờ đã đủ ' + PIECE_NAMES[t] + ' ' + COLOR_NAMES[colorOf(pc)] + '.');
+        render();
+        return;
+      }
+      state.pos[i] = pc;
+    }
+    state.lastMove = null; awaitingOpponent = false;
+    commit();
+  }
+
+  function removeAt(i) {
+    if (i < 0 || !state.pos[i]) return;
+    state.pos[i] = '';
+    state.lastMove = null; awaitingOpponent = false;
+    commit();
+  }
+
+  function setMe(color) {
+    if ((color !== 'w' && color !== 'b') || state.me === color) return;
+    state.me = color; awaitingOpponent = false;
+    commit();
+  }
+
+  function resetStart() {
+    var me = state.me;
+    state = parseFenToState(START_FEN);
+    state.me = me;
+    awaitingOpponent = false;
+    commit();
+  }
+
+  function clearBoard() {
+    var me = state.me;
+    state = emptyState();
+    state.me = me;
+    state.pos[4] = 'k';
+    state.pos[85] = 'K';
+    awaitingOpponent = false;
+    commit();
+    toast('Đã xóa bàn cờ, chỉ giữ lại hai Tướng.');
+  }
+
+  function loadFenText(text, silent) {
+    text = String(text || '').trim();
+    if (!text) { toast('Hãy dán một chuỗi FEN.'); return false; }
+    var ns;
+    try { ns = parseFenToState(text, state.me); } catch (e) { toast(e.message); return false; }
+    state = ns; awaitingOpponent = false;
+    commit();
+    if (!silent) toast('Đã nạp thế cờ. Tới lượt bạn (' + COLOR_NAMES[state.me] + ').');
+    return true;
+  }
+
+  function commit(replaceTop) {
+    var snap = cloneState(state);
+    if (replaceTop && hIndex >= 0) history[hIndex] = snap;
+    else {
+      history = history.slice(0, hIndex + 1);
+      history.push(snap);
+      if (history.length > 400) history.shift();
+      hIndex = history.length - 1;
+    }
+    save();
+    positionChanged();
+  }
+
+  function positionChanged() {
+    selected = -1; targets = null;
+    stopAnalysis(true);
+    render();
+    renderResult();
+    scheduleAuto();
+  }
+
+  function undo() {
+    if (hIndex <= 0) return;
+    hIndex--; state = cloneState(history[hIndex]); awaitingOpponent = false;
+    save(); positionChanged();
+  }
+  function redo() {
+    if (hIndex >= history.length - 1) return;
+    hIndex++; state = cloneState(history[hIndex]); awaitingOpponent = false;
+    save(); positionChanged();
+  }
+
+  // ===========================================================================
+  // Analysis
+  // ===========================================================================
+  function scheduleAuto() {
+    clearTimeout(autoTimer);
+    if (!settings.auto || awaitingOpponent) return;
+    autoTimer = setTimeout(function () { analyze(); }, 260);
+  }
+
+  function stopAnalysis(clear) {
+    clearTimeout(autoTimer);
+    if (currentJob) { Engine.cancel(currentJob); currentJob = null; }
+    if (clear) lastResult = null;
+  }
+
+  function analyze(timeMs, noBook) {
+    clearTimeout(autoTimer);
+    if (currentJob) { Engine.cancel(currentJob); currentJob = null; }
+    awaitingOpponent = false;
+    selected = -1; targets = null;
+    var chk = checkPosition(state);
+    if (!chk.ok) {
+      lastResult = { error: chk };
+      render(); renderResult();
+      return;
+    }
+    var job = { fen: chk.fen, timeMs: timeMs || settings.thinkMs, noBook: !!noBook, started: nowMs(), info: null, done: false };
+    currentJob = job;
+    lastResult = { fen: chk.fen, job: job };
+    Engine.analyze(job, function (info) {
+      if (currentJob !== job || !info || !info.pv || !info.pv.length) return;
+      job.info = info;
+      queueResultRender();
+    }, function (final) {
+      if (currentJob !== job) return;
+      currentJob = null;
+      job.done = true;
+      job.elapsed = nowMs() - job.started;
+      if (final && final.pv && final.pv.length) job.info = final;
+      if (!job.info) job.failed = true;
+      render(); renderResult();
+    });
+    render(); renderResult();
+  }
+
+  var renderQueued = false;
+  function queueResultRender() {
+    if (renderQueued) return;
+    renderQueued = true;
+    var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+    raf(function () { renderQueued = false; render(); renderResult(); });
+  }
+
+  function playBest() {
+    var job = lastResult && lastResult.job;
+    if (!job || !job.done || !job.info || !job.info.pv.length) return;
+    var fen = stateToFen(state);
+    if (fen !== job.fen) { toast('Thế cờ đã thay đổi. Hãy tìm nước lại.'); return; }
+    var uci = job.info.pv[0];
+    var desc = describeMove(fen, uci);
+    var from = sqIndex(uci.slice(0, 2)), to = sqIndex(uci.slice(2, 4));
+    if (!desc || from < 0 || to < 0 || !state.pos[from]) return;
+    state.pos[to] = state.pos[from];
+    state.pos[from] = '';
+    state.fullmove = state.fullmove + 1;
+    state.lastMove = { from: from, to: to };
+    lastPlayed = desc;
+    awaitingOpponent = true;
+    commit();
+  }
+
+  // ---------- Vietnamese notation ----------
+  function vnNotation(pos, from, to) {
+    var pc = pos[from], t = typeOf(pc), c = colorOf(pc);
+    var fr = rowOf(from), fc = colOf(from), tr = rowOf(to), tc = colOf(to);
+    function fileNo(col) { return c === 'w' ? 9 - col : col + 1; }
+    var forward = c === 'w' ? tr < fr : tr > fr;
+    var sym, word;
+    if (fr === tr) { sym = '-'; word = 'bình'; }
+    else if (forward) { sym = '.'; word = 'tiến'; }
+    else { sym = '/'; word = 'thoái'; }
+    var num = (fr === tr || t === 'n' || t === 'b' || t === 'a') ? fileNo(tc) : Math.abs(tr - fr);
+    var label = String(fileNo(fc)), wordLabel = label;
+    if (t !== 'a' && t !== 'b') {
+      var same = [];
+      for (var r = 0; r < 10; r++) if (pos[r * 9 + fc] === pc) same.push(r);
+      if (same.length >= 2) {
+        same.sort(function (a, b) { return c === 'w' ? a - b : b - a; });
+        var k = same.indexOf(fr), n = same.length;
+        if (k === 0) { label = 't'; wordLabel = 'trước'; }
+        else if (k === n - 1) { label = 's'; wordLabel = 'sau'; }
+        else if (n === 3) { label = 'g'; wordLabel = 'giữa'; }
+        else { label = 'g' + k; wordLabel = 'giữa ' + k; }
+      }
+    }
+    return { code: NOTE_LETTER[t] + label + sym + num, words: PIECE_NAMES[t] + ' ' + wordLabel + ' ' + word + ' ' + num };
+  }
+
+  function describeMove(fen, uci) {
+    var s;
+    try { s = parseFenToState(fen); ui.loadFen(fen); } catch (e) { return null; }
+    var legal = ui.legalMoves(), m = ui.parseUci(uci, legal);
+    if (!m) return null;
+    var from = ui.moveFrom(m), to = ui.moveTo(m);
+    var pc = s.pos[from], cap = s.pos[to];
+    var n = vnNotation(s.pos, from, to);
+    var text = n.words;
+    if (cap) text += ', ăn ' + PIECE_NAMES[typeOf(cap)];
+    ui.makeMove(m);
+    var after = ui.gameStatus();
+    ui.unmakeMove();
+    if (after.over && after.reason === 'checkmate') text += ' · chiếu bí!';
+    else if (after.over && after.reason === 'stalemate') text += ' · đối phương hết nước đi!';
+    else if (after.check) text += ' · chiếu Tướng';
+    return { code: n.code, text: text, piece: pc, uci: uci, from: from, to: to };
+  }
+
+  function pvLine(fen, pv, maxPlies) {
+    var s;
+    try { s = parseFenToState(fen); ui.loadFen(fen); } catch (e) { return ''; }
+    var pos = s.pos.slice(), parts = fen.split(' '), turn = parts[1] === 'b' ? 'b' : 'w';
+    var num = parseInt(parts[5], 10) || 1, out = [];
+    for (var i = 0; i < pv.length && i < maxPlies; i++) {
+      var legal = ui.legalMoves(), m = ui.parseUci(pv[i], legal);
+      if (!m) break;
+      var from = ui.moveFrom(m), to = ui.moveTo(m);
+      var code = vnNotation(pos, from, to).code;
+      if (turn === 'w') out.push(num + '. ' + code);
+      else out.push(i === 0 ? num + '… ' + code : code);
+      ui.makeMove(m);
+      pos[to] = pos[from]; pos[from] = '';
+      if (turn === 'b') num++;
+      turn = turn === 'w' ? 'b' : 'w';
+    }
+    return out.join(' ');
+  }
+
+  function evalInfo(info) {
+    if (info.mate) {
+      var n = Math.abs(info.mate);
+      return info.mate > 0 ?
+        { text: '#' + n, short: 'M' + n, pct: 100, cls: 'good', verdict: 'Bạn thắng sau ' + n + ' nước nếu đi chính xác' } :
+        { text: '−#' + n, short: '−M' + n, pct: 0, cls: 'bad', verdict: 'Đối phương có thể thắng bạn sau ' + n + ' nước' };
+    }
+    if (info.win) {
+      return info.win > 0 ?
+        { text: 'Thắng', short: 'W', pct: 96, cls: 'good', verdict: 'Bạn đang thắng thế: đối phương không được chiếu mãi để cầu hòa' } :
+        { text: 'Nguy', short: 'L', pct: 4, cls: 'bad', verdict: 'Bạn đang bị dồn ép: theo luật, bạn không được chiếu mãi để cầu hòa' };
+    }
+    var cp = info.cp, a = Math.abs(cp), who = cp > 0 ? 'Bạn' : 'Đối phương';
+    var sign = cp > 0 ? '+' : (cp < 0 ? '−' : '');
+    var verdict;
+    if (a < 40) verdict = 'Thế cờ cân bằng';
+    else if (a < 120) verdict = who + ' nhỉnh hơn một chút';
+    else if (a < 300) verdict = who + ' đang ưu thế';
+    else if (a < 700) verdict = who + ' ưu thế lớn';
+    else verdict = who + ' đang thắng thế';
+    var pct = 50 + 50 * (2 / (1 + Math.exp(-0.003 * cp)) - 1);
+    return {
+      text: sign + (a / 100).toFixed(2), short: sign + (a / 100).toFixed(1), pct: pct,
+      cls: a < 40 ? 'even' : (cp > 0 ? 'good' : 'bad'), verdict: verdict
+    };
+  }
+
+  function fmtNps(nps) {
+    if (!nps) return '';
+    if (nps >= 1e6) return (nps / 1e6).toFixed(1).replace('.', ',') + ' triệu thế/giây';
+    if (nps >= 1e3) return Math.round(nps / 1e3) + ' nghìn thế/giây';
+    return nps + ' thế/giây';
+  }
+
+  // ===========================================================================
+  // Rendering
+  // ===========================================================================
+  var boardEl, cells = [];
+
+  function modelIndex(d) { return state.me === 'w' ? d : 89 - d; }
+  function displayIndex(i) { return state.me === 'w' ? i : 89 - i; }
+
+  function buildBoard() {
+    boardEl = $('board');
+    boardEl.innerHTML = '';
+    cells = [];
+    for (var d = 0; d < 90; d++) {
+      var el = document.createElement('div');
+      el.className = 'pt';
+      el.setAttribute('role', 'gridcell');
+      boardEl.appendChild(el);
+      cells.push(el);
+    }
+  }
+
+  function currentBest() {
+    var job = lastResult && lastResult.job;
+    return (job && job.info && job.info.pv && job.info.pv[0]) ? job.info.pv[0] : null;
+  }
+
+  function render() {
+    if (!boardEl) return;
+    var best = currentBest();
+    var bf = best ? sqIndex(best.slice(0, 2)) : -1, bt = best ? sqIndex(best.slice(2, 4)) : -1;
+    var checkSq = -1;
+    var chk = checkPosition(state);
+    if ((chk.ok && chk.inCheck) || (!chk.ok && chk.mated)) checkSq = state.pos.indexOf(state.me === 'w' ? 'K' : 'k');
+    var marks = null;
+    if (drag && drag.moved && drag.source === 'palette') marks = placeMarksFor(drag.piece);
+    else if (!drag && tool !== 'move' && tool !== 'erase') marks = placeMarksFor(tool);
+    var lm = state.lastMove;
+    for (var d = 0; d < 90; d++) {
+      var i = modelIndex(d), el = cells[d], pc = state.pos[i];
+      var html = '';
+      if (lm && lm.to === i) html += '<i class="mk mk-to"></i>';
+      if (lm && lm.from === i) html += '<i class="mk mk-from"></i>';
+      if (i === checkSq) html += '<i class="mk mk-check"></i>';
+      if (pc) html += pieceSvg(pc, (drag && drag.moved && drag.source === 'board' && drag.from === i) ? 'pc faded' : 'pc');
+      if (i === bf || i === bt) html += '<i class="mk mk-best"></i>';
+      if (i === selected) html += '<i class="mk mk-sel"></i>';
+      if (targets && targets[i]) html += '<i class="dot' + (pc ? ' cap' : '') + '"></i>';
+      if (marks && marks[i]) html += '<i class="dot place"></i>';
+      if (i === hoverSq) html += '<i class="mk mk-hover"></i>';
+      if (el._html !== html) { el.innerHTML = html; el._html = html; }
+      var cls = 'pt' + (pc ? ' has-piece' : '');
+      if (el.className !== cls) el.className = cls;
+      var label = sqName(i) + (pc ? ': ' + pieceLabel(pc) : '');
+      if (el._label !== label) { el.setAttribute('aria-label', label); el._label = label; }
+    }
+    boardEl.classList.toggle('tool-place', tool !== 'move' && tool !== 'erase');
+    boardEl.classList.toggle('tool-erase', tool === 'erase');
+    drawArrow(best);
+    renderPlayers();
+    renderControls();
+  }
+
+  function drawArrow(uci) {
+    var svg = $('arrows');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    if (!uci) return;
+    var a = sqIndex(uci.slice(0, 2)), b = sqIndex(uci.slice(2, 4));
+    if (a < 0 || b < 0) return;
+    var da = displayIndex(a), db = displayIndex(b);
+    var x1 = (da % 9) + 0.5, y1 = ((da / 9) | 0) + 0.5, x2 = (db % 9) + 0.5, y2 = ((db / 9) | 0) + 0.5;
+    var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
+    if (!len) return;
+    var ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    var shaft = 0.08, headW = 0.25, headL = 0.38;
+    var tx = x2 - ux * 0.1, ty = y2 - uy * 0.1, bx = tx - ux * headL, by = ty - uy * headL;
+    var pts = [
+      [x1 + nx * shaft, y1 + ny * shaft], [bx + nx * shaft, by + ny * shaft], [bx + nx * headW, by + ny * headW],
+      [tx, ty], [bx - nx * headW, by - ny * headW], [bx - nx * shaft, by - ny * shaft], [x1 - nx * shaft, y1 - ny * shaft]
+    ];
+    var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    poly.setAttribute('points', pts.map(function (p) { return p[0].toFixed(3) + ',' + p[1].toFixed(3); }).join(' '));
+    svg.appendChild(poly);
+  }
+
+  function renderPlayers() {
+    var me = state.me, op = opp(me);
+    var thinking = !!currentJob;
+    var top = pieceSvg(op === 'w' ? 'K' : 'k', 'p') +
+      '<span class="who">Đối phương</span><span class="sub">quân ' + COLOR_NAMES[op] + '</span>' +
+      (awaitingOpponent ? '<span class="badge wait">Nhập nước đi của đối phương</span>' : '');
+    var bottom = pieceSvg(me === 'w' ? 'K' : 'k', 'p') +
+      '<span class="who">Bạn</span><span class="sub">quân ' + COLOR_NAMES[me] + '</span>' +
+      (awaitingOpponent ? '' : '<span class="badge">' + (thinking ? 'AI đang tìm nước…' : 'Đến lượt bạn') + '</span>');
+    var pt = $('playerTop'), pb = $('playerBottom');
+    if (pt._html !== top) { pt.innerHTML = top; pt._html = top; }
+    if (pb._html !== bottom) { pb.innerHTML = bottom; pb._html = bottom; }
+  }
+
+  function renderControls() {
+    var segs = document.querySelectorAll('[data-me]');
+    for (var i = 0; i < segs.length; i++) segs[i].setAttribute('aria-checked', segs[i].getAttribute('data-me') === state.me ? 'true' : 'false');
+    var lab = document.querySelectorAll('[data-labels]');
+    for (i = 0; i < lab.length; i++) lab[i].setAttribute('aria-checked', lab[i].getAttribute('data-labels') === settings.labels ? 'true' : 'false');
+    $('turnNote').innerHTML = 'Lượt đi tiếp theo: <b>Bạn (' + COLOR_NAMES[state.me] + ')</b>. Quân ' +
+      COLOR_NAMES[state.me] + ' ở phía dưới bàn cờ.';
+    $('btnUndo').disabled = hIndex <= 0;
+    $('btnRedo').disabled = hIndex >= history.length - 1;
+    var fenInput = $('fenInput');
+    if (document.activeElement !== fenInput) fenInput.value = stateToFen(state);
+    var btn = $('btnAnalyze');
+    if (currentJob) { btn.textContent = 'Dừng và lấy nước hiện tại'; btn.classList.add('stop'); }
+    else { btn.textContent = 'Tìm nước tốt nhất'; btn.classList.remove('stop'); }
+    $('autoToggle').checked = settings.auto;
+    $('thinkSel').value = String(settings.thinkMs);
+    var pbtns = $('palette').querySelectorAll('.pc-btn');
+    for (i = 0; i < pbtns.length; i++) {
+      var p = pbtns[i].getAttribute('data-tool');
+      pbtns[i].classList.toggle('full', typeOf(p) !== 'k' && countOf(p) >= MAX_COUNT[typeOf(p)]);
+    }
+  }
+
+  function renderResult() {
+    var el = $('result'), html = '', barInfo = null;
+    if (awaitingOpponent && lastPlayed) {
+      html = '<div class="res-state wait"><div class="res-title">Bạn đã đi ' + esc(lastPlayed.code) + '</div>' +
+        '<p>' + esc(lastPlayed.text) + '. Bây giờ hãy kéo một quân ' + COLOR_NAMES[opp(state.me)] +
+        ' trên bàn cờ để nhập nước đáp trả của đối phương. Sau đó ' +
+        (settings.auto ? 'nước tốt nhất tiếp theo sẽ tự hiện.' : 'bấm <b>Tìm nước tốt nhất</b>.') + '</p></div>';
+    } else if (!lastResult) {
+      html = '<div class="res-state"><div class="res-title">Sẵn sàng</div><p>Sắp xếp thế cờ, rồi bấm <b>Tìm nước tốt nhất</b>' +
+        (settings.auto ? '.' : ' hoặc bật <b>Tự động tìm nước</b>.') + '</p></div>';
+    } else if (lastResult.error) {
+      var err = lastResult.error;
+      html = '<div class="res-state ' + (err.kind === 'over' ? 'done-game' : 'warn') + '"><div class="res-title">' + esc(err.title) +
+        '</div><p>' + esc(err.msg) + '</p></div>';
+    } else {
+      var job = lastResult.job, info = job.info;
+      var elapsed = job.done ? (job.elapsed || 0) : (nowMs() - job.started);
+      if (job.failed && !info) {
+        html = '<div class="res-state warn"><div class="res-title">Không tìm được nước đi</div><p>Engine không trả về kết quả. Hãy thử lại.</p></div>';
+      } else if (!info) {
+        html = '<div class="res-state"><div class="res-title">Đang suy nghĩ…</div><p>' + esc(job.engineName || 'Engine') + ' đang tính toán thế cờ.</p></div>' +
+          progressHtml(job, elapsed);
+      } else {
+        var desc = describeMove(job.fen, info.pv[0]) || { code: info.pv[0], text: info.pv[0], piece: '' };
+        var ev = evalInfo(info);
+        barInfo = ev;
+        var meta;
+        if (info.book) meta = ['Sách khai cuộc', esc(info.bookName)];
+        else {
+          meta = [esc(job.engineName || 'Engine'), 'độ sâu ' + info.depth];
+          meta.push(((job.done ? elapsed : Math.max(elapsed, info.time || 0)) / 1000).toFixed(1).replace('.', ',') + ' giây');
+          if (info.nps) meta.push(fmtNps(info.nps));
+        }
+        html = '<div class="bm"><div class="bm-icon">' + (desc.piece ? pieceSvg(desc.piece) : '') + '</div>' +
+          '<div class="bm-main"><div class="bm-label">' + (job.done ? 'Nước đi tốt nhất' : 'Nước tốt nhất tạm thời') +
+          (info.book ? '<span class="tag">Khai cuộc phổ biến</span>' : '') + '</div>' +
+          '<div class="bm-san">' + esc(desc.code) + '</div><div class="bm-desc">' + esc(desc.text) + '</div></div>' +
+          '<div class="bm-eval ' + ev.cls + '" title="Đánh giá theo phía bạn (đơn vị: một Tốt chưa qua sông)">' + esc(ev.text) + '</div></div>' +
+          '<div class="verdict ' + ev.cls + '">' + esc(info.book ? 'Khai cuộc phổ biến: ' + info.bookName : ev.verdict) + '</div>' +
+          '<div class="pv"><b>Diễn biến dự kiến:</b> ' + esc(pvLine(job.fen, info.pv, 10)) + '</div>' +
+          '<div class="meta">' + meta.join(' · ') + '</div>' +
+          (job.done ?
+            '<div class="actions"><button type="button" class="btn primary" data-act="play">Đi nước này</button>' +
+            '<button type="button" class="btn" data-act="deeper">Phân tích lâu hơn</button></div>' :
+            progressHtml(job, elapsed));
+      }
+    }
+    el.innerHTML = html;
+    updateEvalBar(barInfo);
+  }
+
+  function progressHtml(job, elapsed) {
+    var total = Engine.mode() === 'main' ? Math.min(job.timeMs, MAIN_THREAD_MAX_MS) : job.timeMs;
+    return '<div class="progress" aria-hidden="true"><i style="animation-duration:' + Math.round(total) + 'ms;animation-delay:-' +
+      Math.round(Math.min(elapsed, total)) + 'ms"></i></div>';
+  }
+
+  function updateEvalBar(ev) {
+    var bar = $('evalBar'), fill = $('evalFill'), label = $('evalLabel');
+    bar.classList.toggle('me-black', state.me === 'b');
+    if (!ev) { fill.style.height = '50%'; label.textContent = ''; label.className = 'evalbar-label'; return; }
+    var pct = Math.max(2, Math.min(98, ev.pct));
+    if (ev.pct >= 100 || ev.pct <= 0) pct = ev.pct;
+    fill.style.height = pct + '%';
+    label.textContent = ev.short;
+    label.className = 'evalbar-label ' + (ev.pct >= 50 ? 'at-bottom' : 'at-top');
+  }
+
+  function renderEnginePill() {
+    var st = Engine.status(), pill = $('enginePill');
+    pill.className = 'engine-pill ' + st.cls;
+    pill.lastChild.textContent = st.text;
+  }
+
+  function renderStatic() {
+    $('brandIcon').innerHTML = pieceSvg('K', 'p');
+    var icons = document.querySelectorAll('[data-icon]');
+    for (var i = 0; i < icons.length; i++) icons[i].innerHTML = pieceSvg(icons[i].getAttribute('data-icon'), 'p');
+    var vn = settings.labels === 'vn';
+    var rl = $('riverL'), rr = $('riverR');
+    if (rl && rr) {
+      rl.textContent = vn ? 'SỞ HÀ' : '楚 河';
+      rr.textContent = vn ? 'HÁN GIỚI' : '漢 界';
+      rl.setAttribute('class', 'river' + (vn ? ' vn' : ''));
+      rr.setAttribute('class', 'river' + (vn ? ' vn' : ''));
+    }
+    buildPalette();
+  }
+
+  // ===========================================================================
+  // Palette & toast
+  // ===========================================================================
+  function buildPalette() {
+    var hand = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13 2.5a1.5 1.5 0 0 1 3 0V11h1V5.5a1.5 1.5 0 0 1 3 0V14c0 4.4-3 8-7.5 8-3 0-5-1.4-6.6-3.8L2.6 14.6a1.6 1.6 0 0 1 2.6-1.8L7 15V4.5a1.5 1.5 0 0 1 3 0V11h1V2.5a1.5 1.5 0 0 1 2 0z"/></svg>';
+    var eraser = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M15.1 3.5a2 2 0 0 1 2.8 0l3.6 3.6a2 2 0 0 1 0 2.8L12.4 19H20v2H8.6l-5.1-5.1a2 2 0 0 1 0-2.8zM9.6 9 5 13.6 9.4 18h.2l4.6-4.6z"/></svg>';
+    function pcBtn(t) {
+      return '<button type="button" class="pc-btn" data-tool="' + t + '" title="' + pieceLabel(t) + '" aria-label="' + pieceLabel(t) + '">' + pieceSvg(t, 'p') + '</button>';
+    }
+    var html = '<button type="button" class="tool-btn" data-tool="move" title="Di chuyển quân" aria-label="Di chuyển quân">' + hand + '<span class="tool-text">Di chuyển</span></button>';
+    'KARNCBP'.split('').forEach(function (t) { html += pcBtn(t); });
+    html += '<button type="button" class="tool-btn" data-tool="erase" title="Xóa quân" aria-label="Xóa quân">' + eraser + '<span class="tool-text">Xóa quân</span></button>';
+    'karncbp'.split('').forEach(function (t) { html += pcBtn(t); });
+    html += '<div class="palette-hint" id="paletteHint"></div>';
+    $('palette').innerHTML = html;
+    syncPalette();
+  }
+
+  function setTool(t) {
+    tool = t || 'move';
+    selected = -1; targets = null;
+    syncPalette();
+    render();
+  }
+
+  function syncPalette() {
+    var btns = $('palette').querySelectorAll('[data-tool]');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-tool') === tool;
+      btns[i].classList.toggle('active', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var hint = $('paletteHint');
+    if (!hint) return;
+    if (tool === 'move') hint.textContent = 'Kéo quân trên bàn để di chuyển, hoặc kéo quân từ bảng này vào bàn cờ. Chuột phải vào quân để xóa.';
+    else if (tool === 'erase') hint.textContent = 'Đang ở chế độ xóa: bấm vào quân trên bàn cờ để xóa.';
+    else hint.textContent = 'Đang đặt ' + pieceLabel(tool) + ': bấm vào giao điểm để đặt (bấm lại để gỡ). Nhấn Esc để thôi.';
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+  }
+
+  // ===========================================================================
+  // Pointer interaction (mouse + touch)
+  // ===========================================================================
+  var drag = null, ghostEl = null, hoverSq = -1, lastPointerType = 'mouse';
+
+  function indexFromPoint(x, y) {
+    var r = boardEl.getBoundingClientRect();
+    if (!r.width || x < r.left || y < r.top || x >= r.right || y >= r.bottom) return -1;
+    var col = Math.min(8, Math.max(0, Math.floor((x - r.left) / (r.width / 9))));
+    var row = Math.min(9, Math.max(0, Math.floor((y - r.top) / (r.height / 10))));
+    return modelIndex(row * 9 + col);
+  }
+  function indexFromEvent(e) {
+    var el = e.target && e.target.closest ? e.target.closest('.pt') : null;
+    if (el) { var k = cells.indexOf(el); if (k >= 0) return modelIndex(k); }
+    return indexFromPoint(e.clientX, e.clientY);
+  }
+
+  function startGhost(pc, x, y) {
+    removeGhost();
+    var size = (boardEl.getBoundingClientRect().width / 9) || 56;
+    ghostEl = document.createElement('div');
+    ghostEl.className = 'ghost';
+    ghostEl.style.width = size + 'px';
+    ghostEl.style.height = size + 'px';
+    ghostEl.innerHTML = pieceSvg(pc, 'p');
+    document.body.appendChild(ghostEl);
+    moveGhost(x, y);
+  }
+  function moveGhost(x, y) {
+    if (!ghostEl) return;
+    var s = parseFloat(ghostEl.style.width) || 56;
+    ghostEl.style.transform = 'translate(' + (x - s / 2) + 'px,' + (y - s / 2) + 'px)';
+  }
+  function removeGhost() { if (ghostEl && ghostEl.parentNode) ghostEl.parentNode.removeChild(ghostEl); ghostEl = null; }
+  function setHover(i) { if (hoverSq !== i) { hoverSq = i; render(); } }
+
+  function handlePointClick(i) {
+    if (i < 0) return;
+    if (tool === 'erase') { removeAt(i); return; }
+    if (tool !== 'move') { placePiece(i, tool, true); return; }
+    if (selected >= 0) {
+      if (selected === i) { selected = -1; targets = null; render(); return; }
+      if (state.pos[i] && colorOf(state.pos[i]) === colorOf(state.pos[selected])) {
+        selected = i; targets = legalTargetsFor(i); render(); return;
+      }
+      var from = selected;
+      selected = -1; targets = null;
+      if (!editMove(from, i)) render();
+      return;
+    }
+    if (state.pos[i]) { selected = i; targets = legalTargetsFor(i); render(); }
+  }
+
+  function onBoardPointerDown(e) {
+    lastPointerType = e.pointerType || 'mouse';
+    if (e.button !== undefined && e.button !== 0) return;
+    var i = indexFromEvent(e);
+    if (i < 0) return;
+    e.preventDefault();
+    var pc = state.pos[i];
+    drag = {
+      source: 'board', from: i, piece: (tool === 'erase') ? null : (pc || null),
+      x0: e.clientX, y0: e.clientY, moved: false, pointerId: e.pointerId
+    };
+    try { if (boardEl.setPointerCapture && e.pointerId !== undefined) boardEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  }
+
+  function onPalettePointerDown(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    var btn = e.target && e.target.closest ? e.target.closest('.pc-btn') : null;
+    if (!btn) return;
+    e.preventDefault();
+    drag = { source: 'palette', from: -1, piece: btn.getAttribute('data-tool'), x0: e.clientX, y0: e.clientY, moved: false, pointerId: e.pointerId };
+    try { if (btn.setPointerCapture && e.pointerId !== undefined) btn.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  }
+
+  function onPointerMove(e) {
+    if (!drag || (drag.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
+    if (!drag.moved) {
+      if (!drag.piece) return;
+      if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) < 6) return;
+      drag.moved = true;
+      selected = -1;
+      targets = (drag.source === 'board' && tool === 'move') ? legalTargetsFor(drag.from) : null;
+      startGhost(drag.piece, e.clientX, e.clientY);
+      render();
+    }
+    moveGhost(e.clientX, e.clientY);
+    setHover(indexFromPoint(e.clientX, e.clientY));
+  }
+
+  function onPointerUp(e) {
+    if (!drag || (drag.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
+    var d = drag;
+    drag = null;
+    removeGhost();
+    hoverSq = -1;
+    if (!d.moved) {
+      if (d.source === 'board') handlePointClick(d.from);
+      else setTool(tool === d.piece ? 'move' : d.piece);
+      render();
+      return;
+    }
+    targets = null;
+    var i = indexFromPoint(e.clientX, e.clientY);
+    if (d.source === 'board') {
+      if (i < 0) { removeAt(d.from); toast('Đã xóa ' + pieceLabel(d.piece) + ' khỏi bàn cờ.'); }
+      else if (i !== d.from) { if (!editMove(d.from, i)) render(); }
+      else render();
+    } else {
+      if (i >= 0) placePiece(i, d.piece, false); else render();
+    }
+  }
+
+  function onPointerCancel(e) {
+    if (!drag || (drag.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
+    drag = null; targets = null; removeGhost(); hoverSq = -1; render();
+  }
+
+  // ===========================================================================
+  // Persistence
+  // ===========================================================================
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ state: cloneState(state), settings: settings }));
+    } catch (e) { /* storage unavailable */ }
+  }
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || !d.state || !Array.isArray(d.state.pos) || d.state.pos.length !== 90) return null;
+      for (var i = 0; i < 90; i++) if (typeof d.state.pos[i] !== 'string' || !/^[kabnrcpKABNRCP]?$/.test(d.state.pos[i])) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+
+  // ===========================================================================
+  // Wiring
+  // ===========================================================================
+  function bind() {
+    boardEl.addEventListener('pointerdown', onBoardPointerDown);
+    boardEl.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      if (lastPointerType === 'touch' || lastPointerType === 'pen' || drag) return;
+      var i = indexFromEvent(e);
+      if (i >= 0 && state.pos[i]) removeAt(i);
+    });
+    $('palette').addEventListener('pointerdown', onPalettePointerDown);
+    $('palette').addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-tool]') : null;
+      if (!btn) return;
+      var t = btn.getAttribute('data-tool');
+      if (t === 'move' || t === 'erase') setTool(t);
+      else if (e.detail === 0) setTool(tool === t ? 'move' : t);
+    });
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+
+    var segs = document.querySelectorAll('[data-me]');
+    for (var i = 0; i < segs.length; i++) segs[i].addEventListener('click', function () { setMe(this.getAttribute('data-me')); });
+    var lab = document.querySelectorAll('[data-labels]');
+    for (i = 0; i < lab.length; i++) {
+      lab[i].addEventListener('click', function () {
+        var v = this.getAttribute('data-labels') === 'vn' ? 'vn' : 'han';
+        if (settings.labels === v) return;
+        settings.labels = v; save();
+        renderStatic(); render(); renderResult();
+      });
+    }
+
+    $('autoToggle').addEventListener('change', function () {
+      settings.auto = this.checked; save();
+      if (settings.auto) { if (!awaitingOpponent) analyze(); else renderResult(); }
+      else { stopAnalysis(true); render(); renderResult(); }
+    });
+    $('thinkSel').addEventListener('change', function () {
+      var v = parseInt(this.value, 10);
+      settings.thinkMs = THINK_OPTIONS.indexOf(v) >= 0 ? v : 3000;
+      save();
+      if (settings.auto && !awaitingOpponent) analyze();
+    });
+    $('btnAnalyze').addEventListener('click', function () {
+      if (currentJob) { Engine.finishEarly(currentJob); return; }
+      if (awaitingOpponent) {
+        toast('Hãy nhập nước đi của đối phương trước: kéo một quân ' + COLOR_NAMES[opp(state.me)] + ' trên bàn cờ.');
+        return;
+      }
+      analyze();
+    });
+    $('result').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!b) return;
+      if (b.getAttribute('data-act') === 'play') playBest();
+      else if (b.getAttribute('data-act') === 'deeper') analyze(Math.min(30000, settings.thinkMs * 3), true);
+    });
+    $('btnStart').addEventListener('click', resetStart);
+    $('btnClear').addEventListener('click', clearBoard);
+    $('btnUndo').addEventListener('click', undo);
+    $('btnRedo').addEventListener('click', redo);
+    $('btnLoadFen').addEventListener('click', function () { loadFenText($('fenInput').value); });
+    $('fenInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); loadFenText(this.value); } });
+    $('fenInput').addEventListener('focus', function () { this.select(); });
+    $('fenInput').addEventListener('paste', function () {
+      var inp = this;
+      setTimeout(function () {
+        var text = inp.value.trim();
+        try { parseFenToState(text, state.me); } catch (e) { return; }
+        if (loadFenText(text)) inp.blur();
+      }, 0);
+    });
+    $('btnCopyFen').addEventListener('click', copyFen);
+
+    document.addEventListener('keydown', function (e) {
+      var tag = (e.target && e.target.tagName) || '';
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+      var mod = e.ctrlKey || e.metaKey;
+      var key = (e.key || '').toLowerCase();
+      if (mod && key === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+      else if (mod && key === 'y') { e.preventDefault(); redo(); }
+      else if (e.key === 'Escape') { setTool('move'); }
+    });
+  }
+
+  function copyFen() {
+    var fen = stateToFen(state);
+    function fallback() {
+      var inp = $('fenInput');
+      inp.value = fen; inp.focus(); inp.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      toast(ok ? 'Đã sao chép FEN.' : 'Hãy nhấn Ctrl+C để sao chép FEN.');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(fen).then(function () { toast('Đã sao chép FEN.'); }, fallback);
+    } else fallback();
+  }
+
+  function init() {
+    var saved = loadSaved();
+    if (saved) {
+      var s = saved.state;
+      state = {
+        pos: s.pos.slice(), me: s.me === 'b' ? 'b' : 'w',
+        fullmove: (s.fullmove >= 1) ? Math.floor(s.fullmove) : 1, lastMove: null
+      };
+      var st = saved.settings || {};
+      settings.auto = !!st.auto;
+      settings.thinkMs = THINK_OPTIONS.indexOf(st.thinkMs) >= 0 ? st.thinkMs : 3000;
+      settings.labels = st.labels === 'vn' ? 'vn' : 'han';
+    } else {
+      state = parseFenToState(START_FEN);
+    }
+    buildBoard();
+    renderStatic();
+    bind();
+    history = [cloneState(state)];
+    hIndex = 0;
+    Engine.onChange(renderEnginePill);
+    renderEnginePill();
+    render();
+    renderResult();
+    if (settings.auto) analyze();
+  }
+
+  // Test / automation hooks
+  window.CoTuongApp = {
+    fen: function () { return stateToFen(state); },
+    state: function () { return cloneState(state); },
+    move: function (a, b) { return editMove(sqIndex(a), sqIndex(b)); },
+    place: function (sq, pc) { placePiece(sqIndex(sq), pc, false); },
+    remove: function (sq) { removeAt(sqIndex(sq)); },
+    click: function (sq) { handlePointClick(sqIndex(sq)); },
+    setTool: setTool,
+    setMe: setMe,
+    loadFen: loadFenText,
+    reset: resetStart,
+    clear: clearBoard,
+    undo: undo,
+    redo: redo,
+    analyze: analyze,
+    playBest: playBest,
+    notation: function (fen, uci) { var d = describeMove(fen, uci); return d && { code: d.code, text: d.text }; },
+    pvLine: pvLine,
+    result: function () { return lastResult; },
+    busy: function () { return !!currentJob; },
+    awaiting: function () { return awaitingOpponent; },
+    targets: function () { return targets ? Object.keys(targets).map(function (k) { return sqName(+k); }).sort() : []; },
+    settings: function () { return settings; },
+    check: function () { return checkPosition(state); },
+    engineStatus: function () { return Engine.status(); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
