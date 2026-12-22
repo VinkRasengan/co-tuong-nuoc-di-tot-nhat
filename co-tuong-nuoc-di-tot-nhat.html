@@ -30,7 +30,9 @@
   --line: #6b4423;
   --eval-red: #e8553f;
   --eval-black: #2a2826;
+  --alt-arrow: #6aa6d8;
   --radius: 12px;
+  --sugg-h: 420px;
   --evalw: 20px;
   --gap: 10px;
   --fh: 20px;
@@ -68,6 +70,8 @@ b, strong { font-weight: 700; }
 .engine-pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); flex: none; }
 .engine-pill.ok .dot { background: var(--accent); box-shadow: 0 0 0 3px rgba(129, 182, 76, 0.25); }
 .engine-pill.local .dot { background: #6aa6d8; }
+.engine-pill.loading .dot { background: var(--warn); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
 
 /* ---------- layout ---------- */
 .layout {
@@ -146,6 +150,7 @@ b, strong { font-weight: 700; }
 .pc-t.vn { font-family: var(--font); font-weight: 800; letter-spacing: -0.5px; }
 .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 .arrows polygon { fill: rgba(255, 128, 0, 0.82); }
+.arrows polygon.alt { fill: var(--alt-arrow); }
 .ghost { position: fixed; inset-block-start: 0; inset-inline-start: 0; z-index: 1000; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)); }
 .ghost svg { width: 100%; height: 100%; display: block; }
 
@@ -202,6 +207,8 @@ b, strong { font-weight: 700; }
 .btn.primary:hover { background: var(--accent-hi); }
 .btn.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--accent-shadow); }
 .btn.big { width: 100%; min-height: 56px; font-size: 19px; font-weight: 800; margin-block: 12px 4px; }
+.btn.sm { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.link-btn { border: 0; background: none; color: var(--accent-hi); padding: 0; font-weight: 600; text-decoration: underline; }
 .btn.big.stop { background: #c9773a; border-color: #c9773a; box-shadow: 0 4px 0 #8f5022; }
 .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 :focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
@@ -275,6 +282,91 @@ select { padding-inline-end: 6px; }
 .toast.show { opacity: 1; transform: none; }
 
 /* ---------- responsive ---------- */
+
+/* ---------- suggestions ---------- */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-block-end: 10px; }
+.card-head h2 { margin: 0; }
+.card-head .count { text-transform: none; letter-spacing: 0; color: var(--faint); font-weight: 700; margin-inline-start: 4px; }
+.filter-btn {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--card2); border-radius: 999px;
+  padding: 5px 12px; font-size: 13px; font-weight: 700;
+}
+.filter-btn svg { width: 15px; height: 15px; }
+.filter-btn:hover { background: #4d4943; }
+.filter-btn[aria-expanded="true"] { border-color: var(--accent); }
+.filter-btn.on { background: #45543a; border-color: var(--accent); }
+.badge-num:not(:empty) {
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--accent); color: #fff; font-size: 11.5px;
+}
+.sugg-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sugg-toolbar label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.sugg-toolbar select { width: 100%; }
+.filters { margin-block-start: 10px; padding: 10px; background: var(--bg2); border-radius: 10px; display: flex; flex-direction: column; gap: 9px; }
+.f-row { display: flex; flex-direction: column; gap: 5px; }
+.f-row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.f-row.two label { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.f-row.two select { width: 100%; }
+.f-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.f-row input[type="search"] {
+  width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 8px; min-height: 36px; padding: 0 10px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); background: var(--card2); color: var(--text);
+  border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 600; min-height: 30px;
+}
+.chip:hover { background: #4d4943; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip .chip-pc { width: 20px; height: 20px; margin-inline-start: -4px; }
+.filters > .link-btn { align-self: flex-start; font-size: 13px; }
+.sg-legend, .sg-row { display: grid; grid-template-columns: 22px 26px minmax(0, 1fr) auto 96px; align-items: center; column-gap: 8px; }
+.sg-legend {
+  margin-block-start: 12px; padding: 0 10px 4px; font-size: 11px; font-weight: 700; color: var(--faint);
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.sg-legend span:nth-child(4), .sg-legend span:nth-child(5) { text-align: end; }
+.sugg-list { display: flex; flex-direction: column; gap: 4px; max-height: var(--sugg-h, 420px); overflow-y: auto; padding-inline-end: 2px; }
+.sg-row {
+  flex: none; position: relative; row-gap: 4px; padding: 7px 10px 9px; border-radius: 9px; background: var(--bg2);
+  border: 1px solid transparent; cursor: pointer; overflow: hidden;
+}
+.sg-row:hover { background: #2a2825; border-color: #55504a; }
+.sg-row.sel { border-color: var(--alt-arrow); background: #262a31; }
+.sg-rank { font-weight: 800; color: var(--faint); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+.sg-pc { width: 26px; height: 26px; }
+.sg-pc svg { width: 100%; height: 100%; display: block; }
+.sg-main { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.sg-san { font-size: 16px; }
+.sg-desc { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg-score { font-weight: 800; font-variant-numeric: tabular-nums; text-align: end; font-size: 15px; }
+.sg-q {
+  justify-self: end; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  color: #1c1b19; background: #9a958d;
+}
+.sg-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.06); }
+.sg-bar i { display: block; height: 100%; background: var(--q, #9a958d); opacity: 0.85; }
+.q-best { --q: #81b64c; }
+.q-excellent { --q: #a3c968; }
+.q-good { --q: #8fb0a0; }
+.q-inaccuracy { --q: #f0c15c; }
+.q-mistake { --q: #ee9a3a; }
+.q-blunder { --q: #f2685b; }
+.sg-row .sg-q { background: var(--q); }
+.sg-row.q-best { box-shadow: inset 3px 0 0 var(--q); }
+.sg-detail { grid-column: 1 / -1; padding: 6px 2px 2px; border-top: 1px dashed #4a4641; margin-top: 4px; }
+.sg-pv { font-size: 13.5px; color: var(--text); overflow-wrap: anywhere; }
+.sg-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.sg-meta { font-size: 12px; color: var(--faint); }
+.sg-empty { padding: 14px 12px; color: var(--muted); font-size: 14px; background: var(--bg2); border-radius: 9px; }
+#suggNote { margin-top: 8px; }
+.sugg-grip {
+  display: flex; align-items: center; justify-content: center; height: 16px; margin-top: 4px;
+  cursor: row-resize; touch-action: none; border-radius: 6px;
+}
+.sugg-grip::before { content: ""; width: 56px; height: 5px; border-radius: 3px; background: #5a5650; }
+.sugg-grip:hover::before, .sugg-grip:focus-visible::before { background: var(--accent); }
+
 @media (max-width: 920px) {
   :root { --bw: min(calc(100vw - 48px), 560px); --bh: calc(var(--bw) / 0.9); --evalw: 14px; --gap: 8px; }
   .layout { grid-template-columns: 1fr; padding: 12px 8px 32px; gap: 16px; justify-items: center; }
@@ -289,6 +381,9 @@ select { padding-inline-end: 6px; }
   .bm-san { font-size: 26px; }
   .btn.big { font-size: 17px; }
   .files { font-size: 11px; }
+  .sg-legend, .sg-row { grid-template-columns: 18px 22px minmax(0, 1fr) auto; }
+  .sg-legend span:nth-child(5) { display: none; }
+  .sg-q { grid-column: 3 / -1; justify-self: start; }
 }
 
 </style>
@@ -350,11 +445,55 @@ select { padding-inline-end: 6px; }
             <option value="3000">3 giây</option>
             <option value="5000">5 giây</option>
             <option value="10000">10 giây</option>
+
+            <option value="15000">15 giây</option>
+            <option value="30000">30 giây</option>
           </select>
         </label>
       </div>
       <button type="button" class="btn primary big" id="btnAnalyze">Tìm nước tốt nhất</button>
       <div class="result" id="result" aria-live="polite"></div>
+    </div>
+
+    <div class="card sugg-card" id="cardSuggest">
+      <div class="card-head">
+        <h2>Nước đi gợi ý <span class="count" id="suggCount"></span></h2>
+        <button type="button" class="filter-btn" id="btnFilters" aria-expanded="false" aria-controls="filters">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/></svg>Bộ lọc<span class="badge-num" id="filterBadge"></span>
+        </button>
+      </div>
+      <div class="sugg-toolbar">
+        <label>Số nước
+          <select id="mpvSel">
+            <option value="3">3 nước</option>
+            <option value="5">5 nước</option>
+            <option value="10">10 nước</option>
+            <option value="20">20 nước</option>
+            <option value="all">Tất cả</option>
+          </select>
+        </label>
+        <label>Sắp xếp
+          <select id="sortSel">
+            <option value="desc">Điểm cao → thấp</option>
+            <option value="asc">Điểm thấp → cao</option>
+          </select>
+        </label>
+      </div>
+      <div class="filters" id="filters" hidden>
+        <div class="f-row"><span class="f-label">Quân</span><div class="chips" id="fPiece"></div></div>
+        <div class="f-row"><span class="f-label">Loại nước</span><div class="chips" id="fType"></div></div>
+        <div class="f-row two">
+          <label><span class="f-label">Xếp loại</span><select id="fQuality"></select></label>
+          <label><span class="f-label">Điểm</span><select id="fMin"></select></label>
+        </div>
+        <div class="f-row"><input type="search" id="fText" placeholder="Tìm nước: P2-5, Xe, ăn, chiếu…" aria-label="Tìm nước đi" autocomplete="off" spellcheck="false"></div>
+        <button type="button" class="link-btn" data-act="reset-filters">Bỏ tất cả bộ lọc</button>
+      </div>
+      <div class="sg-legend" aria-hidden="true"><span>#</span><span></span><span>Nước đi</span><span>Điểm</span><span>Xếp loại</span></div>
+      <div class="sugg-list" id="suggList" role="list" aria-live="off"></div>
+      <div class="sugg-grip" id="suggGrip" role="separator" aria-orientation="horizontal" tabindex="0"
+        aria-label="Chiều cao danh sách nước đi gợi ý" title="Kéo lên/xuống để chỉnh chiều cao danh sách"></div>
+      <p class="hint" id="suggNote" hidden></p>
     </div>
 
     <div class="card">
@@ -385,8 +524,8 @@ select { padding-inline-end: 6px; }
       <ol>
         <li>Chọn bạn cầm <b>Đỏ</b> hay <b>Đen</b>. Quân của bạn luôn ở phía dưới và lượt đi tiếp theo luôn là của bạn.</li>
         <li>Sắp xếp thế cờ: kéo thả quân trên bàn, hoặc chọn quân ở bảng dưới bàn cờ rồi bấm vào giao điểm để đặt. Chấm xanh gợi ý nước đi hợp lệ hoặc chỗ được đặt quân. Bấm chuột phải (hoặc kéo quân ra ngoài bàn) để xóa.</li>
-        <li>Bấm <b>Tìm nước tốt nhất</b>. Mũi tên cam trên bàn cờ là nước bạn nên đi, kèm ký hiệu kiểu Việt Nam.</li>
-        <li>Bấm <b>Đi nước này</b> để thực hiện, rồi kéo quân đối phương để nhập nước đáp trả của họ.</li>
+        <li>Bấm <b>Tìm nước tốt nhất</b>. Engine chấm nhiều nước cùng lúc: điểm, xếp loại (tốt nhất / xuất sắc / sai lầm…) và diễn biến dự kiến.</li>
+        <li>Bấm một dòng trong <b>Nước đi gợi ý</b> để xem biến, hoặc <b>Đi nước này</b>. Mũi tên cam là nước đang chọn. Rồi kéo quân đối phương để nhập nước đáp trả.</li>
       </ol>
       <p class="hint"><b>Ký hiệu:</b> dấu chấm là tiến, dấu gạch chéo là thoái, dấu gạch ngang là bình. Mỗi bên đếm cột 1 đến 9 từ phải sang trái của mình. Ví dụ P2-5 là Pháo 2 bình 5, M8.7 là Mã 8 tiến 7, Xt.1 là Xe trước tiến 1.</p>
       <p class="hint">Phím tắt: Ctrl+Z hoàn tác · Ctrl+Y làm lại · Esc bỏ chọn công cụ.</p>
@@ -437,11 +576,11 @@ function XqEngineModule() {
   // ---------------------------------------------------------------------------
   // Evaluation tables (Red's view, index = row * 9 + col, row 0 = far side)
   // ---------------------------------------------------------------------------
-  var MAT_MG = [0, 0, 200, 200, 400, 900, 450, 100];
-  var MAT_EG = [0, 0, 160, 160, 440, 950, 400, 120];
+  var MAT_MG = [0, 0, 220, 220, 450, 1000, 500, 100];
+  var MAT_EG = [0, 0, 180, 180, 500, 1100, 450, 150];
   var PHASE_INC = [0, 0, 0, 0, 1, 2, 1, 0];
   var PHASE_MAX = 16;
-  var SIMPLE_VAL = [0, 0, 200, 200, 420, 920, 430, 150];
+  var SIMPLE_VAL = [0, 0, 220, 220, 470, 1020, 480, 160];
   var ORDER_VAL = [0, 10, 2, 2, 4, 9, 5, 1];
   var Z9 = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   function rows() { var out = []; for (var i = 0; i < arguments.length; i++) out = out.concat(arguments[i]); return out; }
@@ -849,10 +988,76 @@ function XqEngineModule() {
   // ---------------------------------------------------------------------------
   // Evaluation
   // ---------------------------------------------------------------------------
+  function rookCannonMob(sq, isCannon) {
+    var n = 0, i, d, to, seen;
+    for (i = 0; i < 4; i++) {
+      d = KING_D[i]; to = sq + d; seen = 0;
+      while (IN_BOARD[to]) {
+        if (!board[to]) { if (!seen) n++; to += d; continue; }
+        if (!isCannon) { n += 2; break; }
+        if (!seen) { seen = 1; to += d; continue; }
+        n += 3; break;
+      }
+    }
+    return n;
+  }
+  function knightMob(sq) {
+    var n = 0, i, to;
+    for (i = 0; i < 8; i++) {
+      to = sq + KNIGHT_D[i];
+      if (IN_BOARD[to] && !board[sq + KNIGHT_LEG[i]]) n++;
+    }
+    return n;
+  }
+  function fileThreat(ks, enemy) {
+    var threat = 0, dir, to, screen, p, t;
+    for (dir = -16; dir <= 16; dir += 32) {
+      screen = 0; to = ks + dir;
+      while (IN_BOARD[to]) {
+        p = board[to];
+        if (p) {
+          if ((p >> 3) === enemy) {
+            t = p & 7;
+            if (t === ROOK && screen === 0) threat += 42;
+            else if (t === CANNON && screen === 1) threat += 36;
+          }
+          screen++;
+          if (screen >= 2) break;
+        }
+        to += dir;
+      }
+    }
+    return threat;
+  }
   function evaluate() {
     var ph = phase > PHASE_MAX ? PHASE_MAX : phase;
     var mg = mgScore[RED] - mgScore[BLACK];
     var eg = egScore[RED] - egScore[BLACK];
+    var extraMg = 0, extraEg = 0, k, sq, p, t, c, sign, rm, cm, nm;
+    for (k = 0; k < 90; k++) {
+      sq = SQUARES[k]; p = board[sq];
+      if (!p) continue;
+      t = p & 7; c = p >> 3; sign = c === RED ? 1 : -1;
+      if (t === ROOK) {
+        rm = rookCannonMob(sq, false);
+        extraMg += sign * rm * 6; extraEg += sign * rm * 10;
+        if (c === RED && sqRow(sq) <= 1) { extraMg += 14; extraEg += 22; }
+        if (c === BLACK && sqRow(sq) >= 8) { extraMg -= 14; extraEg -= 22; }
+      } else if (t === CANNON) {
+        cm = rookCannonMob(sq, true);
+        extraMg += sign * cm * 5; extraEg += sign * cm * 4;
+      } else if (t === KNIGHT) {
+        nm = knightMob(sq);
+        extraMg += sign * nm * 8; extraEg += sign * nm * 10;
+      } else if (t === PAWN) {
+        if (board[sq - 1] === p || board[sq + 1] === p) { extraMg += sign * 8; extraEg += sign * 12; }
+      }
+    }
+    extraMg += (pieceCount[ADVISOR] - pieceCount[ADVISOR | 8]) * 18;
+    extraMg += (pieceCount[BISHOP] - pieceCount[BISHOP | 8]) * 12;
+    extraMg -= fileThreat(kingSq[RED], BLACK);
+    extraMg += fileThreat(kingSq[BLACK], RED);
+    mg += extraMg; eg += extraEg;
     var score = ((mg * ph + eg * (PHASE_MAX - ph)) / PHASE_MAX) | 0;
     if (score > 0 && attackersOf(RED) === 0) score = score >> 3;
     else if (score < 0 && attackersOf(BLACK) === 0) score = -((-score) >> 3);
@@ -1078,20 +1283,27 @@ function XqEngineModule() {
     return out;
   }
 
+  function searchRootAll(depth, list) {
+    var any = false;
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      makeMove(e.m);
+      hChk[hply - 1] = inCheck(side) ? 1 : 0;
+      var sc = -search(depth - 1, -INF, INF, 1, true);
+      var pv = [e.m];
+      if (!stopFlag) {
+        var cl = pvLen[1];
+        for (var j = 0; j < cl; j++) pv.push(pvTable[MAX_PLY + j]);
+      }
+      unmakeMove();
+      if (stopFlag) break;
+      e.score = sc; e.pv = pv; e.depth = depth; any = true;
+    }
+    return any;
+  }
+
   function createSearch(opts) {
     opts = opts || {};
-    var book = opts.noBook ? null : bookLine();
-    if (book && legalMoves().length) {
-      var bookInfo = {
-        depth: 0, score: 0, mate: 0, win: 0, move: book.line[0], pv: book.line.slice(), nodes: 0, time: 0, nps: 0,
-        book: true, bookName: book.name
-      }, served = false;
-      return {
-        step: function () { if (served) return null; served = true; return bookInfo; },
-        result: function () { return served ? bookInfo : null; },
-        noMoves: false
-      };
-    }
     ensureTables();
     var timeMs = Math.max(30, opts.timeMs || 1000);
     var maxDepth = Math.min(opts.maxDepth || 60, MAX_PLY - 4);
@@ -1100,29 +1312,69 @@ function XqEngineModule() {
     for (var i = 0; i < historyTab.length; i++) historyTab[i] >>= 2;
     for (i = 0; i < killers.length; i++) killers[i] = 0;
     var rootMoves = legalMoves();
+    var multi = Math.max(1, Math.min(opts.multiPv || 1, 256, rootMoves.length || 1));
+    var book = (opts.noBook || multi > 1) ? null : bookLine();
+    if (book && rootMoves.length) {
+      var bookInfo = {
+        depth: 0, score: 0, mate: 0, win: 0, move: book.line[0], pv: book.line.slice(), nodes: 0, time: 0, nps: 0,
+        book: true, bookName: book.name,
+        lines: [{ move: book.line[0], score: 0, mate: 0, pv: book.line.slice(), depth: 0 }]
+      }, served = false;
+      return {
+        step: function () { if (served) return null; served = true; return bookInfo; },
+        result: function () { return served ? bookInfo : null; },
+        noMoves: false
+      };
+    }
     if (rootMoves.length === 1) maxDepth = Math.min(maxDepth, 4);
     var depth = 0, done = rootMoves.length === 0, last = null;
+    var rootList = rootMoves.map(function (m) { return { m: m, score: -INF, pv: [m], depth: 0 }; });
 
-    function mk(d, score, pv) {
+    function lineOf(e, d) {
+      var full = extendPv(e.pv, Math.max(d, 8));
+      return { move: moveToUci(e.m), score: e.score, mate: mateIn(e.score), pv: full.map(moveToUci), depth: e.depth || d };
+    }
+    function mk(d, score, pv, lines) {
       var t = Math.max(1, now() - t0);
       var full = extendPv(pv, Math.max(d, 8));
+      var move = full[0] ? moveToUci(full[0]) : (pv[0] ? moveToUci(pv[0]) : null);
+      var pvu = full.map(moveToUci);
       return {
         depth: d, score: score, mate: mateIn(score),
         win: (score > WIN_BOUND && score <= MATE_BOUND) ? 1 : ((score < -WIN_BOUND && score >= -MATE_BOUND) ? -1 : 0),
-        move: full[0] ? moveToUci(full[0]) : (pv[0] ? moveToUci(pv[0]) : null),
-        pv: full.map(moveToUci), nodes: nodes, time: Math.round(t), nps: Math.round(nodes * 1000 / t)
+        move: move, pv: pvu, nodes: nodes, time: Math.round(t), nps: Math.round(nodes * 1000 / t),
+        lines: lines || [{ move: move, score: score, mate: mateIn(score), pv: pvu, depth: d }]
       };
+    }
+    function stepMulti() {
+      var any = searchRootAll(depth, rootList);
+      if (stopFlag && !any) { done = true; return null; }
+      rootList.sort(function (a, b) { return b.score - a.score; });
+      if (stopFlag) done = true;
+      var top = rootList.slice(0, multi), lines = [];
+      for (var k = 0; k < top.length; k++) if (top[k].depth > 0) lines.push(lineOf(top[k], depth));
+      if (!lines.length) { done = true; return null; }
+      var best = rootList[0];
+      last = mk(depth, best.score, best.pv, lines);
+      return last;
     }
     return {
       step: function () {
         if (done) return null;
         if (depth >= maxDepth) { done = true; return null; }
-        if (depth > 0 && (now() - t0) > timeMs * 0.55) { done = true; return null; }
+        if (depth > 0 && (now() - t0) > timeMs * (multi > 1 ? 0.72 : 0.55)) { done = true; return null; }
         if (last && last.mate !== 0 && depth >= Math.abs(last.mate) * 2 + 2) { done = true; return null; }
         depth++;
         rootDepth = depth;
+        if (multi > 1) return stepMulti();
         rootBest = 0; rootBestScore = -INF; rootPv = [];
-        var score = search(depth, -INF, INF, 0, false);
+        var alpha = -INF, beta = INF;
+        if (last && !last.mate && depth >= 3) {
+          var dlt = 48 + 8 * depth;
+          alpha = last.score - dlt; beta = last.score + dlt;
+        }
+        var score = search(depth, alpha, beta, 0, false);
+        if (!stopFlag && last && (score <= alpha || score >= beta)) score = search(depth, -INF, INF, 0, false);
         if (stopFlag) {
           done = true;
           if (rootBest && rootPv.length) { last = mk(depth, rootBestScore, rootPv); return last; }
@@ -1221,7 +1473,8 @@ function XqEngineModule() {
   // ===========================================================================
   // Constants
   // ===========================================================================
-  var STORE_KEY = 'nuoc-di-tot-nhat-co-tuong.v1';
+  var STORE_KEY = 'nuoc-di-tot-nhat-co-tuong.v2';
+  var STORE_KEY_OLD = 'nuoc-di-tot-nhat-co-tuong.v1';
   var START_FEN = 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1';
   var FILES = 'abcdefghi';
   var PIECE_NAMES = { k: 'Tướng', a: 'Sĩ', b: 'Tượng', n: 'Mã', r: 'Xe', c: 'Pháo', p: 'Tốt' };
@@ -1234,7 +1487,8 @@ function XqEngineModule() {
   var MAX_COUNT = { k: 1, a: 2, b: 2, n: 2, r: 2, c: 2, p: 5 };
   var ADV_SQ = { w: [84, 86, 76, 66, 68], b: [3, 5, 13, 21, 23] };
   var ELE_SQ = { w: [83, 87, 63, 67, 71, 47, 51], b: [2, 6, 18, 22, 26, 38, 42] };
-  var THINK_OPTIONS = [1000, 2000, 3000, 5000, 10000];
+  var THINK_OPTIONS = [1000, 2000, 3000, 5000, 10000, 15000, 30000];
+  var MPV_OPTIONS = ['3', '5', '10', '20', 'all'];
   var MAIN_THREAD_MAX_MS = 2500;
 
   var ui = XqEngineModule();          // rules helper on the main thread (never searches)
@@ -1261,6 +1515,11 @@ function XqEngineModule() {
     });
   }
   function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function fold(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  }
+  function fmtNum(n, digits) { return n.toFixed(digits).replace('.', ','); }
   function pieceLabel(pc) { return PIECE_NAMES[typeOf(pc)] + ' ' + COLOR_NAMES[colorOf(pc)]; }
   function pieceSvg(pc, cls) {
     var c = colorOf(pc), t = typeOf(pc), vn = settings.labels === 'vn';
@@ -1276,7 +1535,14 @@ function XqEngineModule() {
   // Position model: pos[0..89], index = row * 9 + col, row 0 = Black's back rank
   // ===========================================================================
   var state = emptyState();
-  var settings = { auto: false, thinkMs: 3000, labels: 'han' };
+  var settings = defaultSettings();
+  function defaultSettings() {
+    return {
+      auto: false, thinkMs: 3000, labels: 'han',
+      mpv: '10', sort: 'desc', showFilters: false, suggH: 0,
+      filters: { pieces: [], type: 'all', quality: 'all', minScore: 'none', text: '' }
+    };
+  }
   var history = [], hIndex = -1;
   var tool = 'move';            // 'move' | 'erase' | piece letter
   var selected = -1;
@@ -1400,7 +1666,7 @@ function XqEngineModule() {
     if (st.over && st.reason === 'checkmate') return { ok: false, kind: 'over', mated: true, title: 'Bạn đã bị chiếu bí', msg: 'Tướng của bạn đang bị chiếu và không còn nước nào để thoát. Ván cờ đã kết thúc.' };
     if (st.over && st.reason === 'stalemate') return { ok: false, kind: 'over', title: 'Bạn đã hết nước đi', msg: 'Bạn không bị chiếu nhưng không còn nước đi hợp lệ nào. Theo luật cờ tướng, bên hết nước đi bị xử thua.' };
     if (st.over && st.reason === 'insufficient') return { ok: false, kind: 'over', title: 'Hòa: không còn quân tấn công', msg: 'Hai bên chỉ còn Tướng, Sĩ, Tượng nên không bên nào chiếu bí được. Ván cờ hòa.' };
-    return { ok: true, fen: fen, inCheck: !!st.check };
+    return { ok: true, fen: fen, inCheck: !!st.check, legal: st.moves || 0 };
   }
 
   function legalTargetsFor(i) {
@@ -1440,7 +1706,7 @@ function XqEngineModule() {
         self.postMessage({ type: 'error', id: d.id, message: String((err && err.message) || err) });
         return;
       }
-      var s = E.createSearch({ timeMs: d.timeMs, noBook: d.noBook }), info, last = null;
+      var s = E.createSearch({ timeMs: d.timeMs, noBook: d.noBook, multiPv: d.multiPv || 1 }), info, last = null;
       while ((info = s.step())) { last = info; self.postMessage({ type: 'info', id: d.id, info: info }); }
       self.postMessage({ type: 'done', id: d.id, info: s.result() || last });
     };
@@ -1451,11 +1717,22 @@ function XqEngineModule() {
     var w = { worker: null, url: null, mode: null, job: null, timer: null, searcher: null };
     var listeners = [], seq = 0;
     function emit() { for (var i = 0; i < listeners.length; i++) listeners[i](); }
+    function lineOf(l, info) {
+      return {
+        move: l.move, cp: l.mate ? 0 : l.score, mate: l.mate || 0, pv: l.pv || [],
+        depth: l.depth || (info && info.depth) || 0, win: 0
+      };
+    }
     function norm(info) {
       if (!info) return null;
+      var lines = (info.lines || []).map(function (l) { return lineOf(l, info); });
+      if (!lines.length && info.pv && info.pv[0]) {
+        lines = [{ move: info.pv[0], cp: info.mate ? 0 : info.score, mate: info.mate || 0, pv: info.pv, depth: info.depth || 0, win: 0 }];
+      }
       return {
         depth: info.depth, cp: info.mate ? 0 : info.score, mate: info.mate || 0, win: info.win || 0, pv: info.pv || [],
-        nodes: info.nodes || 0, nps: info.nps || 0, time: info.time || 0, book: !!info.book, bookName: info.bookName || ''
+        nodes: info.nodes || 0, nps: info.nps || 0, time: info.time || 0, book: !!info.book, bookName: info.bookName || '',
+        lines: lines
       };
     }
     function ensureWorker() {
@@ -1500,7 +1777,7 @@ function XqEngineModule() {
       var search = null;
       function tick() {
         if (job.cancelled || w.job !== job) return;
-        if (!search) search = E.createSearch({ timeMs: Math.min(job.timeMs, MAIN_THREAD_MAX_MS), noBook: job.noBook });
+        if (!search) search = E.createSearch({ timeMs: Math.min(job.timeMs, MAIN_THREAD_MAX_MS), noBook: job.noBook, multiPv: job.multiPv || 1 });
         var info = search.step();
         if (info) {
           job.lastInfo = norm(info);
@@ -1524,7 +1801,7 @@ function XqEngineModule() {
           if (!ensureWorker()) { runMain(job); return; }
         }
         w.job = job;
-        w.worker.postMessage({ type: 'go', id: job.id, fen: job.fen, timeMs: job.timeMs, noBook: !!job.noBook });
+        w.worker.postMessage({ type: 'go', id: job.id, fen: job.fen, timeMs: job.timeMs, noBook: !!job.noBook, multiPv: job.multiPv || 1 });
       } else {
         runMain(job);
       }
@@ -1549,8 +1826,8 @@ function XqEngineModule() {
       job.onDone(last);
     }
     function status() {
-      if (w.mode === 'main') return { cls: 'local', text: 'Engine cờ tướng tích hợp · chế độ dự phòng' };
-      return { cls: 'ok', text: 'Engine cờ tướng tích hợp · sẵn sàng' };
+      if (w.mode === 'main') return { cls: 'local', text: 'Engine mạnh tích hợp · chế độ dự phòng (luồng chính)' };
+      return { cls: 'ok', text: 'Engine mạnh tích hợp · sẵn sàng' };
     }
     return {
       analyze: analyze, cancel: cancel, finishEarly: finishEarly, status: status,
@@ -1664,8 +1941,8 @@ function XqEngineModule() {
   function positionChanged() {
     selected = -1; targets = null;
     stopAnalysis(true);
-    render();
-    renderResult();
+    sugg.selected = null; sugg.hover = null;
+    renderAll();
     scheduleAuto();
   }
 
@@ -1681,8 +1958,164 @@ function XqEngineModule() {
   }
 
   // ===========================================================================
+  // Candidate scoring (same grades as the chess page)
+  // ===========================================================================
+  var QUALITY = {
+    best: { label: 'Tốt nhất', rank: 5, title: 'Nước đi tốt nhất theo engine' },
+    excellent: { label: 'Xuất sắc', rank: 4, title: 'Gần như tốt bằng nước tốt nhất' },
+    good: { label: 'Tốt', rank: 3, title: 'Nước đi tốt, mất rất ít lợi thế' },
+    inaccuracy: { label: 'Thiếu chính xác', rank: 2, title: 'Mất một phần lợi thế' },
+    mistake: { label: 'Sai lầm', rank: 1, title: 'Mất nhiều lợi thế' },
+    blunder: { label: 'Sai lầm lớn', rank: 0, title: 'Sai lầm nghiêm trọng, có thể thua' }
+  };
+  var QUALITY_FILTERS = [
+    ['all', 'Tất cả xếp loại'],
+    ['inaccuracy', 'Từ “Thiếu chính xác” trở lên'],
+    ['good', 'Từ “Tốt” trở lên'],
+    ['excellent', 'Từ “Xuất sắc” trở lên'],
+    ['best', 'Chỉ nước “Tốt nhất”'],
+    ['bad', 'Chỉ nước sai lầm (để tránh)']
+  ];
+  var TYPE_FILTERS = [
+    ['all', 'Tất cả'], ['capture', 'Ăn quân'], ['check', 'Chiếu'], ['quiet', 'Nước êm']
+  ];
+  var MINSCORE_OPTIONS = [
+    ['none', 'Mọi điểm số'], ['-3', 'Điểm ≥ −3.00'], ['-1', 'Điểm ≥ −1.00'], ['0', 'Điểm ≥ 0.00'],
+    ['0.5', 'Điểm ≥ +0.50'], ['1', 'Điểm ≥ +1.00'], ['3', 'Điểm ≥ +3.00']
+  ];
+  var PIECE_FILTERS = ['r', 'n', 'c', 'p', 'b', 'a', 'k'];
+
+  function scoreKey(l) { return l.mate ? (l.mate > 0 ? 100000 - l.mate : -100000 - l.mate) : l.cp; }
+  function winProb(l) {
+    if (l.mate) return l.mate > 0 ? 1 : 0;
+    return 1 / (1 + Math.exp(-0.00368208 * l.cp));
+  }
+  function classify(l, best) {
+    if (!best || scoreKey(l) >= scoreKey(best)) return 'best';
+    var loss = winProb(best) - winProb(l);
+    if (loss <= 0.02) return 'excellent';
+    if (loss <= 0.05) return 'good';
+    if (loss <= 0.10) return 'inaccuracy';
+    if (loss <= 0.20) return 'mistake';
+    return 'blunder';
+  }
+  function fmtScore(l) {
+    if (l.mate) return (l.mate > 0 ? '#' : '−#') + Math.abs(l.mate);
+    var a = Math.abs(l.cp) / 100;
+    return (l.cp > 0 ? '+' : (l.cp < 0 ? '−' : '')) + a.toFixed(2);
+  }
+  function scoreClass(l) {
+    if (l.mate) return l.mate > 0 ? 'good' : 'bad';
+    return Math.abs(l.cp) < 30 ? 'even' : (l.cp > 0 ? 'good' : 'bad');
+  }
+
+  var featCache = { fen: null, map: null };
+  function featuresFor(fen) {
+    if (featCache.fen === fen && featCache.map) return featCache.map;
+    var map = {}, s;
+    try { s = parseFenToState(fen); ui.loadFen(fen); } catch (e) { featCache = { fen: fen, map: map }; return map; }
+    var legal = ui.legalMoves();
+    for (var i = 0; i < legal.length; i++) {
+      var m = legal[i], uci = ui.moveToUci(m);
+      var from = ui.moveFrom(m), to = ui.moveTo(m);
+      var piece = s.pos[from], target = s.pos[to];
+      var n = vnNotation(s.pos, from, to);
+      ui.makeMove(m);
+      var after = ui.gameStatus();
+      ui.unmakeMove();
+      var check = !!after.check || (after.over && after.reason === 'checkmate');
+      var mate = after.over && after.reason === 'checkmate';
+      var text = n.words;
+      if (target) text += ', ăn ' + PIECE_NAMES[typeOf(target)];
+      if (mate) text += ' · chiếu bí!';
+      else if (check) text += ' · chiếu Tướng';
+      map[uci] = {
+        uci: uci, san: n.code, piece: piece, type: typeOf(piece), capture: !!target,
+        check: check, mate: mate, quiet: !target && !check, text: text, from: from, to: to
+      };
+    }
+    featCache = { fen: fen, map: map };
+    return map;
+  }
+
+  function buildRows(fen, lines) {
+    var feats = featuresFor(fen), rows = [], best = null, i;
+    for (i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      if (!l || !feats[l.move]) continue;
+      if (!best || scoreKey(l) > scoreKey(best) || (scoreKey(l) === scoreKey(best) && (l.multipv || 99) < (best.multipv || 99))) best = l;
+      rows.push({ line: l, f: feats[l.move] });
+    }
+    rows.sort(function (a, b) { return (scoreKey(b.line) - scoreKey(a.line)) || ((a.line.multipv || 0) - (b.line.multipv || 0)); });
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      r.rank = i + 1;
+      r.key = scoreKey(r.line);
+      r.wp = winProb(r.line);
+      r.q = classify(r.line, best);
+    }
+    return rows;
+  }
+
+  function activeFilterCount(fl) {
+    var n = 0;
+    if (fl.pieces && fl.pieces.length) n++;
+    if (fl.type && fl.type !== 'all') n++;
+    if (fl.quality && fl.quality !== 'all') n++;
+    if (fl.minScore && fl.minScore !== 'none') n++;
+    if (fl.text && fl.text.trim()) n++;
+    return n;
+  }
+
+  function passFilters(r, fl) {
+    var f = r.f, l = r.line;
+    if (fl.pieces && fl.pieces.length && fl.pieces.indexOf(f.type) < 0) return false;
+    switch (fl.type) {
+      case 'capture': if (!f.capture) return false; break;
+      case 'check': if (!f.check) return false; break;
+      case 'quiet': if (!f.quiet) return false; break;
+      default: break;
+    }
+    var rank = QUALITY[r.q].rank;
+    switch (fl.quality) {
+      case 'best': if (r.q !== 'best') return false; break;
+      case 'excellent': if (rank < 4) return false; break;
+      case 'good': if (rank < 3) return false; break;
+      case 'inaccuracy': if (rank < 2) return false; break;
+      case 'bad': if (rank > 1) return false; break;
+      default: break;
+    }
+    if (fl.minScore && fl.minScore !== 'none') {
+      var min = parseFloat(fl.minScore);
+      if (l.mate) { if (l.mate < 0) return false; }
+      else if (l.cp / 100 < min - 1e-9) return false;
+    }
+    if (fl.text && fl.text.trim()) {
+      var hay = fold(f.san + ' ' + f.uci + ' ' + f.text + ' ' + PIECE_NAMES[f.type]);
+      var words = fold(fl.text).split(/\s+/).filter(Boolean);
+      for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return false;
+    }
+    return true;
+  }
+
+  function filterAndSort(rows, fl, dir) {
+    var out = rows.filter(function (r) { return passFilters(r, fl); });
+    if (dir === 'asc') out.sort(function (a, b) { return (a.key - b.key) || (b.rank - a.rank); });
+    else out.sort(function (a, b) { return (b.key - a.key) || (a.rank - b.rank); });
+    return out;
+  }
+
+  function multipvFor(legalCount) {
+    var v = settings.mpv;
+    if (v === 'all') return clamp(legalCount || 1, 1, 256);
+    return clamp(parseInt(v, 10) || 10, 1, Math.max(1, Math.min(256, legalCount || 1)));
+  }
+
+  // ===========================================================================
   // Analysis
   // ===========================================================================
+  var sugg = { selected: null, hover: null, pointer: false, deferred: false, lastRender: 0, timer: null };
+
   function scheduleAuto() {
     clearTimeout(autoTimer);
     if (!settings.auto || awaitingOpponent) return;
@@ -1700,29 +2133,43 @@ function XqEngineModule() {
     if (currentJob) { Engine.cancel(currentJob); currentJob = null; }
     awaitingOpponent = false;
     selected = -1; targets = null;
+    sugg.selected = null;
     var chk = checkPosition(state);
     if (!chk.ok) {
       lastResult = { error: chk };
-      render(); renderResult();
+      renderAll();
       return;
     }
-    var job = { fen: chk.fen, timeMs: timeMs || settings.thinkMs, noBook: !!noBook, started: nowMs(), info: null, done: false };
+    var mpv = multipvFor(chk.legal);
+    var job = {
+      fen: chk.fen, timeMs: timeMs || settings.thinkMs, noBook: !!noBook || mpv > 1, started: nowMs(),
+      info: null, lines: [], done: false, mpv: mpv, legal: chk.legal, multiPv: mpv, engineName: ''
+    };
     currentJob = job;
     lastResult = { fen: chk.fen, job: job };
     Engine.analyze(job, function (info) {
-      if (currentJob !== job || !info || !info.pv || !info.pv.length) return;
-      job.info = info;
+      if (currentJob !== job || !info) return;
+      if (info.pv && info.pv.length) job.info = info;
+      if (info.lines && info.lines.length) job.lines = info.lines;
+      job.engineName = job.engineName || 'Engine mạnh tích hợp';
       queueResultRender();
     }, function (final) {
       if (currentJob !== job) return;
       currentJob = null;
       job.done = true;
       job.elapsed = nowMs() - job.started;
-      if (final && final.pv && final.pv.length) job.info = final;
+      if (final) {
+        if (final.pv && final.pv.length) job.info = final;
+        if (final.lines && final.lines.length) job.lines = final.lines;
+      }
+      if (!job.lines.length && job.info && job.info.pv && job.info.pv[0]) {
+        job.lines = [{ move: job.info.pv[0], cp: job.info.cp, mate: job.info.mate, pv: job.info.pv, depth: job.info.depth }];
+      }
       if (!job.info) job.failed = true;
-      render(); renderResult();
+      renderAll();
     });
-    render(); renderResult();
+    job.engineName = 'Engine mạnh tích hợp';
+    renderAll();
   }
 
   var renderQueued = false;
@@ -1730,18 +2177,26 @@ function XqEngineModule() {
     if (renderQueued) return;
     renderQueued = true;
     var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
-    raf(function () { renderQueued = false; render(); renderResult(); });
+    raf(function () { renderQueued = false; render(); renderResult(); renderSuggestions(false); });
   }
 
-  function playBest() {
+  function bestLineOf(lines) {
+    var b = null;
+    for (var i = 0; lines && i < lines.length; i++) {
+      var l = lines[i];
+      if (!b || scoreKey(l) > scoreKey(b)) b = l;
+    }
+    return b;
+  }
+
+  function playMove(uci) {
     var job = lastResult && lastResult.job;
-    if (!job || !job.done || !job.info || !job.info.pv.length) return;
     var fen = stateToFen(state);
-    if (fen !== job.fen) { toast('Thế cờ đã thay đổi. Hãy tìm nước lại.'); return; }
-    var uci = job.info.pv[0];
+    if (!job || fen !== job.fen) { toast('Thế cờ đã thay đổi. Hãy tìm nước lại.'); return; }
     var desc = describeMove(fen, uci);
     var from = sqIndex(uci.slice(0, 2)), to = sqIndex(uci.slice(2, 4));
     if (!desc || from < 0 || to < 0 || !state.pos[from]) return;
+    if (currentJob) { Engine.cancel(currentJob); currentJob = null; }
     state.pos[to] = state.pos[from];
     state.pos[from] = '';
     state.fullmove = state.fullmove + 1;
@@ -1749,6 +2204,13 @@ function XqEngineModule() {
     lastPlayed = desc;
     awaitingOpponent = true;
     commit();
+  }
+
+  function playBest() {
+    var job = lastResult && lastResult.job;
+    var best = job && (bestLineOf(job.lines) || (job.info && job.info.pv && { move: job.info.pv[0] }));
+    if (!best || !job.done) return;
+    playMove(best.move);
   }
 
   // ---------- Vietnamese notation ----------
@@ -1873,8 +2335,13 @@ function XqEngineModule() {
   }
 
   function currentBest() {
+    if (sugg.hover) return sugg.hover;
+    if (sugg.selected) return sugg.selected;
     var job = lastResult && lastResult.job;
-    return (job && job.info && job.info.pv && job.info.pv[0]) ? job.info.pv[0] : null;
+    if (!job) return null;
+    var best = bestLineOf(job.lines);
+    if (best) return best.move;
+    return (job.info && job.info.pv && job.info.pv[0]) ? job.info.pv[0] : null;
   }
 
   function render() {
@@ -1908,21 +2375,18 @@ function XqEngineModule() {
     }
     boardEl.classList.toggle('tool-place', tool !== 'move' && tool !== 'erase');
     boardEl.classList.toggle('tool-erase', tool === 'erase');
-    drawArrow(best);
+    drawArrows(best);
     renderPlayers();
     renderControls();
   }
 
-  function drawArrow(uci) {
-    var svg = $('arrows');
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-    if (!uci) return;
+  function arrowPolygon(uci, cls) {
     var a = sqIndex(uci.slice(0, 2)), b = sqIndex(uci.slice(2, 4));
-    if (a < 0 || b < 0) return;
+    if (a < 0 || b < 0) return null;
     var da = displayIndex(a), db = displayIndex(b);
     var x1 = (da % 9) + 0.5, y1 = ((da / 9) | 0) + 0.5, x2 = (db % 9) + 0.5, y2 = ((db / 9) | 0) + 0.5;
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
-    if (!len) return;
+    if (!len) return null;
     var ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
     var shaft = 0.08, headW = 0.25, headL = 0.38;
     var tx = x2 - ux * 0.1, ty = y2 - uy * 0.1, bx = tx - ux * headL, by = ty - uy * headL;
@@ -1931,8 +2395,20 @@ function XqEngineModule() {
       [tx, ty], [bx - nx * headW, by - ny * headW], [bx - nx * shaft, by - ny * shaft], [x1 - nx * shaft, y1 - ny * shaft]
     ];
     var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    if (cls) poly.setAttribute('class', cls);
     poly.setAttribute('points', pts.map(function (p) { return p[0].toFixed(3) + ',' + p[1].toFixed(3); }).join(' '));
-    svg.appendChild(poly);
+    return poly;
+  }
+  function drawArrows(uci) {
+    var svg = $('arrows');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var job = lastResult && lastResult.job;
+    var best = job && bestLineOf(job.lines);
+    var primary = uci || (best && best.move);
+    if (primary) {
+      var p = arrowPolygon(primary, sugg.selected && sugg.selected !== (best && best.move) ? 'alt' : '');
+      if (p) svg.appendChild(p);
+    }
   }
 
   function renderPlayers() {
@@ -1965,6 +2441,8 @@ function XqEngineModule() {
     else { btn.textContent = 'Tìm nước tốt nhất'; btn.classList.remove('stop'); }
     $('autoToggle').checked = settings.auto;
     $('thinkSel').value = String(settings.thinkMs);
+    if ($('mpvSel')) $('mpvSel').value = settings.mpv;
+    if ($('sortSel')) $('sortSel').value = settings.sort;
     var pbtns = $('palette').querySelectorAll('.pc-btn');
     for (i = 0; i < pbtns.length; i++) {
       var p = pbtns[i].getAttribute('data-tool');
@@ -2019,7 +2497,7 @@ function XqEngineModule() {
             progressHtml(job, elapsed));
       }
     }
-    el.innerHTML = html;
+    if (el._html !== html) { el.innerHTML = html; el._html = html; }
     updateEvalBar(barInfo);
   }
 
@@ -2038,6 +2516,116 @@ function XqEngineModule() {
     fill.style.height = pct + '%';
     label.textContent = ev.short;
     label.className = 'evalbar-label ' + (ev.pct >= 50 ? 'at-bottom' : 'at-top');
+  }
+
+  function applyLayoutPrefs() {
+    var h = settings.suggH || 0;
+    document.documentElement.style.setProperty('--sugg-h', (h >= 160 ? h : 420) + 'px');
+  }
+
+  function renderFilterControls() {
+    var fl = settings.filters, n = activeFilterCount(fl);
+    var btn = $('btnFilters');
+    if (btn) {
+      btn.classList.toggle('on', n > 0);
+      btn.setAttribute('aria-expanded', settings.showFilters ? 'true' : 'false');
+    }
+    var badge = $('filterBadge');
+    if (badge) badge.textContent = n ? String(n) : '';
+    var box = $('filters');
+    if (box) box.hidden = !settings.showFilters;
+    var chips = $('fPiece');
+    if (chips && !chips._built) {
+      chips._built = true;
+      chips.innerHTML = PIECE_FILTERS.map(function (t) {
+        return '<button type="button" class="chip" data-piece="' + t + '" aria-pressed="false">' +
+          '<span class="chip-pc">' + pieceSvg(t === t.toLowerCase() ? t.toUpperCase() : t) + '</span>' + PIECE_NAMES[t] + '</button>';
+      }).join('');
+    }
+    if (chips) {
+      var btns = chips.querySelectorAll('[data-piece]');
+      for (var i = 0; i < btns.length; i++) {
+        var on = fl.pieces.indexOf(btns[i].getAttribute('data-piece')) >= 0;
+        btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    var types = $('fType');
+    if (types && !types._built) {
+      types._built = true;
+      types.innerHTML = TYPE_FILTERS.map(function (x) {
+        return '<button type="button" class="chip" data-type="' + x[0] + '" aria-pressed="false">' + x[1] + '</button>';
+      }).join('');
+    }
+    if (types) {
+      var tbtns = types.querySelectorAll('[data-type]');
+      for (i = 0; i < tbtns.length; i++) tbtns[i].setAttribute('aria-pressed', tbtns[i].getAttribute('data-type') === fl.type ? 'true' : 'false');
+    }
+    if ($('fQuality')) $('fQuality').value = fl.quality;
+    if ($('fMin')) $('fMin').value = fl.minScore;
+    if ($('fText') && document.activeElement !== $('fText')) $('fText').value = fl.text || '';
+  }
+
+  function suggSource() {
+    if (awaitingOpponent) return { empty: 'Hãy nhập nước đi của đối phương, rồi tìm nước tiếp.' };
+    if (!lastResult) return { empty: 'Sắp xếp thế cờ, rồi bấm Tìm nước tốt nhất để chấm điểm các nước đi.' };
+    if (lastResult.error) return { empty: lastResult.error.title + ' — ' + lastResult.error.msg };
+    var job = lastResult.job;
+    if (job.failed && !(job.lines && job.lines.length)) return { empty: 'Engine không trả về danh sách nước đi. Hãy thử lại.' };
+    if (!(job.lines && job.lines.length)) return { empty: 'Đang chấm điểm các nước đi…' };
+    return { fen: job.fen, lines: job.lines, done: job.done, total: job.legal, mpv: job.mpv };
+  }
+
+  function renderSuggestions(force) {
+    var list = $('suggList');
+    if (!list) return;
+    var t = nowMs();
+    if (!force && (sugg.pointer || t - sugg.lastRender < 300)) {
+      if (!sugg.timer) sugg.timer = setTimeout(function () { sugg.timer = null; renderSuggestions(false); }, sugg.pointer ? 120 : 320);
+      return;
+    }
+    if (sugg.pointer) { sugg.deferred = true; return; }
+    clearTimeout(sugg.timer); sugg.timer = null;
+    sugg.lastRender = t;
+    var src = suggSource(), countEl = $('suggCount'), note = $('suggNote');
+    var html, count = '', noteText = '';
+    if (src.empty) {
+      html = '<div class="sg-empty">' + esc(src.empty) + '</div>';
+    } else {
+      var rows = buildRows(src.fen, src.lines || []);
+      var shown = filterAndSort(rows, settings.filters, settings.sort);
+      if (rows.length) count = shown.length + '/' + rows.length;
+      if (src.mpv && src.total && src.mpv < src.total) noteText = 'Đang chấm ' + src.mpv + '/' + src.total + ' nước hợp lệ. Chọn “Số nước: Tất cả” để chấm mọi nước (chậm hơn).';
+      if (!rows.length) html = '<div class="sg-empty">Đang chấm điểm các nước đi…</div>';
+      else if (!shown.length) html = '<div class="sg-empty">Không có nước nào khớp bộ lọc. <button type="button" class="link-btn" data-act="reset-filters">Bỏ lọc</button></div>';
+      else {
+        html = '';
+        for (var i = 0; i < shown.length; i++) {
+          var r = shown[i], f = r.f, sel = sugg.selected === f.uci;
+          html += '<div class="sg-row q-' + r.q + (sel ? ' sel' : '') + '" role="listitem" tabindex="0" data-uci="' + f.uci + '">' +
+            '<span class="sg-rank">' + r.rank + '</span>' +
+            '<span class="sg-pc">' + pieceSvg(f.piece) + '</span>' +
+            '<span class="sg-main"><b class="sg-san">' + esc(f.san) + '</b><span class="sg-desc">' + esc(f.text) + '</span></span>' +
+            '<span class="sg-score ' + scoreClass(r.line) + '" title="Khả năng thắng ước tính: ' + Math.round(r.wp * 100) + '%">' + esc(fmtScore(r.line)) + '</span>' +
+            '<span class="sg-q" title="' + esc(QUALITY[r.q].title) + '">' + esc(QUALITY[r.q].label) + '</span>' +
+            '<span class="sg-bar" aria-hidden="true"><i style="width:' + (r.wp * 100).toFixed(1) + '%"></i></span>' +
+            (sel ? '<div class="sg-detail"><div class="sg-pv">' + esc(pvLine(src.fen, r.line.pv, 12)) + '</div>' +
+              '<div class="sg-foot"><span class="sg-meta">Độ sâu ' + r.line.depth + ' · khả năng thắng ≈ ' + Math.round(r.wp * 100) + '%</span>' +
+              '<button type="button" class="btn primary sm" data-act="play-line" data-uci="' + f.uci + '">Đi nước này</button></div></div>' : '') +
+            '</div>';
+        }
+      }
+    }
+    if (list._html !== html) { list.innerHTML = html; list._html = html; }
+    if (countEl && countEl.textContent !== count) countEl.textContent = count;
+    if (note && note.textContent !== noteText) { note.textContent = noteText; note.hidden = !noteText; }
+  }
+
+  function renderAll() {
+    render();
+    renderResult();
+    renderFilterControls();
+    renderSuggestions(true);
+    renderEnginePill();
   }
 
   function renderEnginePill() {
@@ -2239,7 +2827,7 @@ function XqEngineModule() {
   }
   function loadSaved() {
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var raw = localStorage.getItem(STORE_KEY) || localStorage.getItem(STORE_KEY_OLD);
       if (!raw) return null;
       var d = JSON.parse(raw);
       if (!d || !d.state || !Array.isArray(d.state.pos) || d.state.pos.length !== 90) return null;
@@ -2279,7 +2867,8 @@ function XqEngineModule() {
         var v = this.getAttribute('data-labels') === 'vn' ? 'vn' : 'han';
         if (settings.labels === v) return;
         settings.labels = v; save();
-        renderStatic(); render(); renderResult();
+        var chips = $('fPiece'); if (chips) chips._built = false;
+        renderStatic(); renderAll();
       });
     }
 
@@ -2294,6 +2883,76 @@ function XqEngineModule() {
       save();
       if (settings.auto && !awaitingOpponent) analyze();
     });
+    $('mpvSel').addEventListener('change', function () {
+      settings.mpv = MPV_OPTIONS.indexOf(this.value) >= 0 ? this.value : '10';
+      save();
+      if (!awaitingOpponent && lastResult && lastResult.job) analyze();
+    });
+    $('sortSel').addEventListener('change', function () {
+      settings.sort = this.value === 'asc' ? 'asc' : 'desc';
+      save();
+      renderSuggestions(true);
+    });
+    $('btnFilters').addEventListener('click', function () {
+      settings.showFilters = !settings.showFilters; save(); renderFilterControls();
+    });
+    $('fPiece').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-piece]') : null;
+      if (!b) return;
+      var t = b.getAttribute('data-piece'), arr = settings.filters.pieces.slice(), i = arr.indexOf(t);
+      if (i >= 0) arr.splice(i, 1); else arr.push(t);
+      settings.filters.pieces = arr; save(); renderFilterControls(); renderSuggestions(true);
+    });
+    $('fType').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-type]') : null;
+      if (!b) return;
+      settings.filters.type = b.getAttribute('data-type'); save(); renderFilterControls(); renderSuggestions(true);
+    });
+    $('fQuality').addEventListener('change', function () { settings.filters.quality = this.value; save(); renderFilterControls(); renderSuggestions(true); });
+    $('fMin').addEventListener('change', function () { settings.filters.minScore = this.value; save(); renderFilterControls(); renderSuggestions(true); });
+    var textTimer = null;
+    $('fText').addEventListener('input', function () {
+      var v = this.value;
+      clearTimeout(textTimer);
+      textTimer = setTimeout(function () { settings.filters.text = v; save(); renderFilterControls(); renderSuggestions(true); }, 160);
+    });
+    $('suggList').addEventListener('click', function (e) {
+      var play = e.target && e.target.closest ? e.target.closest('[data-act="play-line"]') : null;
+      if (play) { playMove(play.getAttribute('data-uci')); return; }
+      var reset = e.target && e.target.closest ? e.target.closest('[data-act="reset-filters"]') : null;
+      if (reset) { settings.filters = defaultSettings().filters; save(); renderFilterControls(); renderSuggestions(true); return; }
+      var row = e.target && e.target.closest ? e.target.closest('.sg-row') : null;
+      if (!row) return;
+      var uci = row.getAttribute('data-uci');
+      sugg.selected = sugg.selected === uci ? null : uci;
+      render(); renderSuggestions(true);
+    });
+    $('suggList').addEventListener('pointerdown', function () { sugg.pointer = true; });
+    window.addEventListener('pointerup', function () {
+      if (sugg.pointer) { sugg.pointer = false; if (sugg.deferred) { sugg.deferred = false; renderSuggestions(true); } }
+    });
+    $('filters').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-act="reset-filters"]') : null;
+      if (!b) return;
+      settings.filters = defaultSettings().filters; save(); renderFilterControls(); renderSuggestions(true);
+    });
+    var grip = $('suggGrip'), gy0 = 0, gh0 = 0;
+    function listHeightNow() {
+      var el = $('suggList');
+      return el ? el.getBoundingClientRect().height : 420;
+    }
+    grip.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      gy0 = e.clientY; gh0 = listHeightNow();
+      try { grip.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    grip.addEventListener('pointermove', function (e) {
+      if (!grip.hasPointerCapture || !grip.hasPointerCapture(e.pointerId)) return;
+      settings.suggH = clamp(Math.round(gh0 + (e.clientY - gy0)), 160, 1200);
+      applyLayoutPrefs();
+    });
+    grip.addEventListener('pointerup', function () { save(); });
     $('btnAnalyze').addEventListener('click', function () {
       if (currentJob) { Engine.finishEarly(currentJob); return; }
       if (awaitingOpponent) {
@@ -2362,18 +3021,30 @@ function XqEngineModule() {
       settings.auto = !!st.auto;
       settings.thinkMs = THINK_OPTIONS.indexOf(st.thinkMs) >= 0 ? st.thinkMs : 3000;
       settings.labels = st.labels === 'vn' ? 'vn' : 'han';
+      settings.mpv = MPV_OPTIONS.indexOf(st.mpv) >= 0 ? st.mpv : '10';
+      settings.sort = st.sort === 'asc' ? 'asc' : 'desc';
+      settings.showFilters = !!st.showFilters;
+      settings.suggH = (st.suggH >= 160 && st.suggH <= 1200) ? st.suggH : 0;
+      var f = st.filters || {};
+      settings.filters = defaultSettings().filters;
+      if (Array.isArray(f.pieces)) settings.filters.pieces = f.pieces.filter(function (x) { return PIECE_FILTERS.indexOf(x) >= 0; });
+      if (TYPE_FILTERS.some(function (x) { return x[0] === f.type; })) settings.filters.type = f.type;
+      if (QUALITY_FILTERS.some(function (x) { return x[0] === f.quality; })) settings.filters.quality = f.quality;
+      if (MINSCORE_OPTIONS.some(function (x) { return x[0] === f.minScore; })) settings.filters.minScore = f.minScore;
+      if (typeof f.text === 'string') settings.filters.text = f.text;
     } else {
       state = parseFenToState(START_FEN);
     }
+    $('fQuality').innerHTML = QUALITY_FILTERS.map(function (q) { return '<option value="' + q[0] + '">' + esc(q[1]) + '</option>'; }).join('');
+    $('fMin').innerHTML = MINSCORE_OPTIONS.map(function (q) { return '<option value="' + q[0] + '">' + esc(q[1]) + '</option>'; }).join('');
     buildBoard();
     renderStatic();
     bind();
+    applyLayoutPrefs();
     history = [cloneState(state)];
     hIndex = 0;
     Engine.onChange(renderEnginePill);
-    renderEnginePill();
-    render();
-    renderResult();
+    renderAll();
     if (settings.auto) analyze();
   }
 
@@ -2394,6 +3065,7 @@ function XqEngineModule() {
     redo: redo,
     analyze: analyze,
     playBest: playBest,
+    playMove: playMove,
     notation: function (fen, uci) { var d = describeMove(fen, uci); return d && { code: d.code, text: d.text }; },
     pvLine: pvLine,
     result: function () { return lastResult; },
